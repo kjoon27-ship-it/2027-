@@ -28,6 +28,15 @@
 
 1. **공유 폴더 단일화** — 구글 드라이브 한 곳만 사용한다.
    `00_지시 / 01_수집 / 02_가공 / 03_시각 / 04_최종`
+   - 루트: [AI기획팀](https://drive.google.com/drive/folders/1pKPgPj8gmVoZmdAb6BR9iSyIVyMIQ3KU)
+
+   | 폴더 | Drive 폴더 ID |
+   |---|---|
+   | 00_지시 | `1LjF5cdzxNZ80KG0bM80nzHarETqE65sP` |
+   | 01_수집 | `1KAJajmmWQsZDKDgAHqlDRdkAnIEnZ_qq` |
+   | 02_가공 | `1xSWzyMpVopccj5rm94e7TNXfiSr_-tLJ` |
+   | 03_시각 | `1RwdWxlYdU3jMz_3lLnRKr1vq1x6EGd42` |
+   | 04_최종 | `1ck_5NvAVr1rcuyAr7bk2f1eVYn4kI1nA` |
    - 파일명: `YYMMDD_과제명_팀원_v01.확장자` (예: `261208_수원축제_코덱스_견적_v01.xlsx`)
 2. **승인 게이트** — 입찰 제출, SNS 게시, 결제, 외부 메시지 발송은 어사이드 실행 전 대표님 확인을 받는다.
 3. **주간 점검** — 매주 일요일 회의에서 팀원별 산출물을 점검한다 (아래 점검표 사용).
