@@ -47,13 +47,26 @@ button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
 .card b{position:absolute;top:8px;left:8px;background:#000a;color:#fff;font-size:12px;border-radius:20px;padding:2px 9px}
 .empty{padding:40px 10px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:12px}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);display:flex;gap:8px;z-index:5}
-.dock .go{flex:2;background:var(--acc);color:#fff;border:0;font-size:17px;min-height:52px}
+.dock .go{flex:1.4;background:var(--acc);color:#fff;border:0;font-size:17px;min-height:52px}
 .dock .sv{flex:1;min-height:52px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
 ol.steps{padding-left:20px;margin:6px 0 0;font-size:14px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.ov{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.dlg{background:var(--panel);color:var(--ink);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.ov{align-items:center}.dlg{border-radius:20px}}
+.dlg h3{margin:0 0 8px;font-size:19px}
+.dlg ol{padding-left:20px;font-size:14px;line-height:1.6;margin:8px 0}
+.dlg li{margin-bottom:6px}
+.dlg a{color:var(--acc);font-weight:600}
+.dlg code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:13px;overflow-wrap:anywhere}
+.stat{display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0 10px}
+.dot{width:10px;height:10px;border-radius:50%;background:#aab;flex:none}.dot.ok{background:#1db954}
+.bar{height:8px;background:var(--bg);border-radius:8px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.dock .pub{flex:2;background:var(--navy);color:#fff;border:0;font-size:16px;min-height:52px}
+@media(prefers-reduced-motion:reduce){#toast,.bar i{transition:none}}
 </style>
 </head>
 <body>
@@ -101,9 +114,35 @@ ol.steps{padding-left:20px;margin:6px 0 0;font-size:14px;color:var(--mute)}
     </ol>
    </details>
   </section>
+  <section>
+   <h2>4. 인스타 자동 게시</h2>
+   <div class="stat"><span class="dot" id="igdot"></span><span id="igstat">연결 안 됨</span></div>
+   <div class="row"><button id="igset">연결 설정</button><button id="igoff">연결 해제</button></div>
+   <p class="hint">처음 한 번만 연결해 두면, 이후에는 [바로 게시] 한 번으로 인스타 앱을 열지 않고 게시됩니다. (최대 10장)</p>
+  </section>
  </div>
 </main>
-<div class="dock"><button class="sv" id="save">갤러리 저장</button><button class="go" id="go">인스타에 한번에 올리기</button></div>
+<div class="dock"><button class="sv" id="save">저장</button><button class="go" id="go">인스타 공유</button><button class="pub" id="pub">바로 게시</button></div>
+<div class="ov" id="ovSet"><div class="dlg" role="dialog" aria-labelledby="setT">
+ <h3 id="setT">인스타 자동 게시 연결 (최초 1회, 약 10분)</h3>
+ <ol>
+  <li>인스타 앱 → 설정 → <b>계정 유형 및 도구</b> → <b>프로페셔널 계정</b>으로 전환하고, <b>페이스북 페이지</b>와 연결합니다.</li>
+  <li><a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">Meta 개발자 앱</a>에서 <b>앱 만들기</b> → 사용 사례 <b>“Instagram에서 메시지와 콘텐츠 관리”</b> 선택 → 완료.</li>
+  <li><a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Graph API 탐색기</a>에서 방금 만든 앱 선택 → 권한 추가:<br><code>instagram_basic</code> <code>instagram_content_publish</code> <code>pages_show_list</code> <code>pages_read_engagement</code> <code>pages_manage_posts</code> <code>business_management</code><br>→ <b>Generate Access Token</b> → 복사해서 아래에 붙여넣기.</li>
+  <li>(권장) 앱 대시보드 → <b>앱 설정 → 기본 설정</b>의 앱 ID·앱 시크릿을 넣으면 토큰이 <b>만료 없는 토큰</b>으로 자동 변환됩니다. 시크릿은 변환에만 쓰고 저장하지 않습니다.</li>
+ </ol>
+ <label for="fTok">액세스 토큰 *</label><input type="text" id="fTok" autocomplete="off">
+ <div class="row"><div><label for="fApp">앱 ID</label><input type="text" id="fApp" inputmode="numeric" autocomplete="off"></div><div><label for="fSec">앱 시크릿</label><input type="text" id="fSec" autocomplete="off"></div></div>
+ <details style="margin-top:8px"><summary>고급: 이미지 임시 호스팅</summary><p class="hint">기본값은 연결된 페이스북 페이지에 비공개 사진으로 임시 업로드했다가 게시 후 삭제합니다. 실패하면 <a href="https://api.imgbb.com/" target="_blank" rel="noopener">imgbb</a> 무료 API 키를 넣으세요 (24시간 후 자동 삭제).</p><label for="fImg">imgbb API 키 (선택)</label><input type="text" id="fImg" autocomplete="off"></details>
+ <p class="hint">연결 정보는 이 폰 안에만 저장되며 Meta 서버로만 전송됩니다. (imgbb 키를 넣은 경우 카드 이미지만 imgbb로 업로드)</p>
+ <div class="row" style="margin-top:14px"><button id="setX">닫기</button><button class="pri" id="setGo">연결하기</button></div>
+</div></div>
+<div class="ov" id="ovPub"><div class="dlg" role="dialog" aria-labelledby="pubT">
+ <h3 id="pubT">게시 확인</h3>
+ <p id="pubMsg"></p>
+ <div class="bar"><i id="pubBar"></i></div><p class="hint" id="pubStep"></p>
+ <div class="row" style="margin-top:14px" id="pubBtns"><button id="pubX">취소</button><button class="pri" id="pubGo">게시하기</button></div>
+</div></div>
 <div id="toast" role="status"></div>
 <script>
 {
@@ -268,6 +307,89 @@ $('#go').addEventListener('click',async()=>{
 });
 $('#save').addEventListener('click',async()=>{if(!st.items.length){toast('먼저 카드를 만들어 주세요');return}await copyCap();saveAll();toast(`${Math.min(20,st.items.length)}장 저장 + 캡션 복사 완료`)});
 
+// ===== 인스타 자동 게시 (Instagram Graph API) =====
+const G='https://graph.facebook.com/v21.0/';
+let IG=null;try{IG=JSON.parse(LS('ig')||'null')}catch(e){}
+$('#fImg').value=LS('imgbb')||'';
+function igUI(){$('#igdot').classList.toggle('ok',!!IG);$('#igstat').textContent=IG?`연결됨: @${IG.user} (${IG.page})`:'연결 안 됨';$('#igoff').disabled=!IG}
+async function gq(path,params={},method='GET',form){
+ let url=G+path,opt={method};
+ if(form)opt.body=form;
+ else if(method==='GET')url+='?'+new URLSearchParams(params);
+ else opt.body=new URLSearchParams(params);
+ const r=await fetch(url,opt);const j=await r.json().catch(()=>({}));
+ if(!r.ok||j.error){const e=new Error(j.error?.message||('HTTP '+r.status));e.code=j.error?.code;throw e}
+ return j;
+}
+const open=(id,on)=>$(id).classList.toggle('on',on);
+$('#igset').addEventListener('click',()=>open('#ovSet',true));
+$('#setX').addEventListener('click',()=>open('#ovSet',false));
+$('#igoff').addEventListener('click',()=>{IG=null;try{localStorage.removeItem('cn_ig')}catch(e){}igUI();toast('연결을 해제했습니다')});
+$('#setGo').addEventListener('click',async()=>{
+ let tok=$('#fTok').value.trim();const app=$('#fApp').value.trim(),sec=$('#fSec').value.trim();
+ SS('imgbb',$('#fImg').value.trim());
+ if(!tok){toast('액세스 토큰을 붙여넣어 주세요');return}
+ const b=$('#setGo');b.disabled=true;b.textContent='확인 중…';
+ try{
+  let longLived=false;
+  if(app&&sec){const j=await gq('oauth/access_token',{grant_type:'fb_exchange_token',client_id:app,client_secret:sec,fb_exchange_token:tok});tok=j.access_token;longLived=true}
+  const acc=await gq('me/accounts',{fields:'name,access_token,instagram_business_account{id,username}',limit:50,access_token:tok});
+  const pg=(acc.data||[]).find(p=>p.instagram_business_account);
+  if(!pg)throw new Error('인스타 프로페셔널 계정이 연결된 페이스북 페이지를 찾지 못했습니다. 1단계와 권한(pages_show_list, business_management)을 확인해 주세요.');
+  IG={ig:pg.instagram_business_account.id,user:pg.instagram_business_account.username,pageId:pg.id,page:pg.name,tok:pg.access_token,long:longLived,at:Date.now()};
+  SS('ig',JSON.stringify(IG));$('#fTok').value='';$('#fSec').value='';igUI();open('#ovSet',false);
+  toast(`@${IG.user} 연결 완료`+(longLived?' (만료 없음)':' (약 1시간 유효 · 앱 ID/시크릿 입력 권장)'));
+ }catch(e){toast('연결 실패: '+e.message)}
+ finally{b.disabled=false;b.textContent='연결하기'}
+});
+async function host(blob){
+ const key=LS('imgbb');
+ if(key){const f=new FormData();f.append('image',blob);const r=await fetch('https://api.imgbb.com/1/upload?expiration=86400&key='+encodeURIComponent(key),{method:'POST',body:f});const j=await r.json();if(!j.success)throw new Error('imgbb 업로드 실패');return{url:j.data.url}}
+ const f=new FormData();f.append('source',blob,'card.jpg');f.append('published','false');f.append('access_token',IG.tok);
+ const ph=await gq(IG.pageId+'/photos',{},'POST',f);
+ const im=await gq(ph.id,{fields:'images',access_token:IG.tok});
+ return{url:im.images[0].source,del:ph.id};
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ready(id){for(let i=0;i<40;i++){const j=await gq(id,{fields:'status_code',access_token:IG.tok});if(j.status_code==='FINISHED')return;if(j.status_code==='ERROR')throw new Error('인스타가 이미지를 처리하지 못했습니다');await sleep(2000)}throw new Error('처리 시간 초과')}
+function step(t,p){$('#pubStep').textContent=t;$('#pubBar').style.width=p+'%'}
+$('#pub').addEventListener('click',()=>{
+ if(!IG){open('#ovSet',true);return}
+ if(!st.items.length){toast('먼저 카드를 만들어 주세요');return}
+ const n=Math.min(10,st.items.length),cap=caption(),tags=(cap.match(/#[^\s#]+/g)||[]).length;
+ if(cap.length>2200){toast('캡션은 2,200자 이하여야 합니다');return}
+ if(tags>30){toast('해시태그는 30개 이하여야 합니다 (현재 '+tags+'개)');return}
+ $('#pubT').textContent='게시 확인';
+ $('#pubMsg').textContent=`@${IG.user} 계정에 카드 ${n}장을 바로 게시합니다.`+(st.items.length>10?` (API 제한으로 앞 10장만)`:'');
+ step('',0);$('#pubBtns').style.display='flex';$('#pubGo').style.display='';$('#pubX').textContent='취소';open('#ovPub',true);
+});
+$('#pubX').addEventListener('click',()=>open('#ovPub',false));
+$('#pubGo').addEventListener('click',async()=>{
+ const its=st.items.slice(0,10),n=its.length,cap=caption(),dels=[];
+ $('#pubGo').style.display='none';$('#pubX').style.display='none';$('#pubT').textContent='게시 중…';
+ try{
+  const kids=[];
+  for(let i=0;i<n;i++){
+   step(`이미지 업로드 ${i+1}/${n}`,5+i/n*60);
+   const h=await host(its[i].blob);if(h.del)dels.push(h.del);
+   const p={image_url:h.url,access_token:IG.tok};if(n>1)p.is_carousel_item='true';else p.caption=cap;
+   kids.push((await gq(IG.ig+'/media',p,'POST')).id);
+  }
+  let cid=kids[0];
+  if(n>1){step('카드 묶는 중',70);await Promise.all(kids.map(ready));cid=(await gq(IG.ig+'/media',{media_type:'CAROUSEL',children:kids.join(','),caption:cap,access_token:IG.tok},'POST')).id}
+  step('인스타 처리 대기',82);await ready(cid);
+  step('게시 중',92);const m=await gq(IG.ig+'/media_publish',{creation_id:cid,access_token:IG.tok},'POST');
+  let link='';try{link=(await gq(m.id,{fields:'permalink',access_token:IG.tok})).permalink}catch(e){}
+  step('완료',100);$('#pubT').textContent='게시 완료';
+  $('#pubMsg').innerHTML='';const a=document.createElement('a');a.textContent=link?'인스타에서 게시물 보기':'게시되었습니다';if(link){a.href=link;a.target='_blank';a.rel='noopener'}$('#pubMsg').append(a);
+ }catch(e){
+  $('#pubT').textContent='게시 실패';$('#pubMsg').textContent=e.message+(e.code===190?' → 연결이 만료되었습니다. [연결 설정]에서 다시 연결해 주세요.':'');step('',0);
+ }finally{
+  $('#pubX').style.display='';$('#pubX').textContent='닫기';
+  for(const d of dels)gq(d,{access_token:IG.tok},'DELETE').catch(()=>{});
+ }
+});
+igUI();
 renderThemes();make();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
