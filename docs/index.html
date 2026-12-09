@@ -187,6 +187,13 @@ $('#author').value=LS('author')??'김OO 팀장';
 $('#cap').value=LS('cap')??'회의가 길어지는 팀이라면 오늘 하나만 바꿔보세요.\n저장해두고 다음 회의 전에 다시 보기 📌';
 $('#tags').value=LS('tags')??'#카드뉴스 #팀장 #리더십 #회의문화 #일잘러';
 st.theme=+(LS('theme')||0);st.H=+(LS('H')||1350);
+// 링크로 받은 원고 자동 입력: #d=<base64url(JSON)>
+try{const m=location.hash.match(/^#d=([\w-]+)/);if(m){
+ const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+ for(const k of ['src','brand','author','cap','tags'])if(typeof d[k]==='string'){$('#'+k).value=d[k];SS(k,d[k])}
+ if(d.theme>=0&&d.theme<4){st.theme=d.theme|0;SS('theme',st.theme)}if(d.H===1080||d.H===1350){st.H=d.H;SS('H',st.H)}
+ history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast('새 카드뉴스가 도착했어요 → [인스타에 한번에 올리기]'),600);
+}}catch(e){}
 ['src','brand','author','cap','tags'].forEach(k=>$('#'+k).addEventListener('input',e=>SS(k,e.target.value)));
 
 function renderThemes(){
