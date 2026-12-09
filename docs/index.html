@@ -47,7 +47,7 @@ button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
 .card b{position:absolute;top:8px;left:8px;background:#000a;color:#fff;font-size:12px;border-radius:20px;padding:2px 9px}
 .empty{padding:40px 10px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:12px}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);display:flex;gap:8px;z-index:5}
-.dock .go{flex:1.4;background:var(--acc);color:#fff;border:0;font-size:17px;min-height:52px}
+.dock .go{flex:2;background:var(--acc);color:#fff;border:0;font-size:17px;min-height:52px}
 .dock .sv{flex:1;min-height:52px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
@@ -65,7 +65,7 @@ ol.steps{padding-left:20px;margin:6px 0 0;font-size:14px;color:var(--mute)}
 .stat{display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0 10px}
 .dot{width:10px;height:10px;border-radius:50%;background:#aab;flex:none}.dot.ok{background:#1db954}
 .bar{height:8px;background:var(--bg);border-radius:8px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
-.dock .pub{flex:2;background:var(--navy);color:#fff;border:0;font-size:16px;min-height:52px}
+.dock .pub{display:none;flex:2;background:var(--navy);color:#fff;border:0;font-size:16px;min-height:52px}
 @media(prefers-reduced-motion:reduce){#toast,.bar i{transition:none}}
 </style>
 </head>
@@ -115,14 +115,15 @@ ol.steps{padding-left:20px;margin:6px 0 0;font-size:14px;color:var(--mute)}
    </details>
   </section>
   <section>
-   <h2>4. 인스타 자동 게시</h2>
+   <details><summary>고급: Meta 연동 자동 게시 (선택 · 사용 안 해도 됨)</summary>
    <div class="stat"><span class="dot" id="igdot"></span><span id="igstat">연결 안 됨</span></div>
    <div class="row"><button id="igset">연결 설정</button><button id="igoff">연결 해제</button></div>
    <p class="hint">처음 한 번만 연결해 두면, 이후에는 [바로 게시] 한 번으로 인스타 앱을 열지 않고 게시됩니다. (최대 10장)</p>
+   </details>
   </section>
  </div>
 </main>
-<div class="dock"><button class="sv" id="save">저장</button><button class="go" id="go">인스타 공유</button><button class="pub" id="pub">바로 게시</button></div>
+<div class="dock"><button class="sv" id="save">갤러리 저장</button><button class="go" id="go">인스타에 한번에 올리기</button><button class="pub" id="pub">바로 게시</button></div>
 <div class="ov" id="ovSet"><div class="dlg" role="dialog" aria-labelledby="setT">
  <h3 id="setT">인스타 자동 게시 연결 (최초 1회, 약 10분)</h3>
  <ol>
@@ -311,7 +312,7 @@ $('#save').addEventListener('click',async()=>{if(!st.items.length){toast('먼저
 const G='https://graph.facebook.com/v21.0/';
 let IG=null;try{IG=JSON.parse(LS('ig')||'null')}catch(e){}
 $('#fImg').value=LS('imgbb')||'';
-function igUI(){$('#igdot').classList.toggle('ok',!!IG);$('#igstat').textContent=IG?`연결됨: @${IG.user} (${IG.page})`:'연결 안 됨';$('#igoff').disabled=!IG}
+function igUI(){$('#igdot').classList.toggle('ok',!!IG);$('#igstat').textContent=IG?`연결됨: @${IG.user} (${IG.page})`:'연결 안 됨';$('#igoff').disabled=!IG;$('#pub').style.display=IG?'inline-flex':'none';$('#go').textContent=IG?'인스타 공유':'인스타에 한번에 올리기';$('#save').textContent=IG?'저장':'갤러리 저장'}
 async function gq(path,params={},method='GET',form){
  let url=G+path,opt={method};
  if(form)opt.body=form;
