@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>카드뉴스 원클릭</title>
+<meta name="theme-color" content="#0b1f4b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 업무용 도구, 간결하고 단단하게
+   IDEA: 휴대폰 속 인쇄소 — 원고를 넣으면 카드가 찍혀 나오고 바로 인스타로 발송
+   PICTURE: 실제 카드 미리보기 캐러셀이 화면의 주인공
+   COLOUR/TYPE: 옥스퍼드 네이비 + 흰 패널 + 마젠타 액션 / Pretendard
+   LAYOUT: 폰(커버화면) 1열, 폴드 펼침(≥760px) 2열: 왼쪽 원고·설정, 오른쪽 미리보기·업로드 */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#101c3f);--ink:light-dark(#0b1f4b,#eef2ff);--mute:light-dark(#5b6785,#9aa6c7);--line:light-dark(#d9deea,#22305a);--acc:#e0115f;--navy:#0b1f4b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;font-weight:800}
+header span{font-size:13px;opacity:.7;margin-left:auto}
+main{max-width:1240px;margin:0 auto;padding:14px;display:grid;gap:14px}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.right{position:sticky;top:12px}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:16px;margin:0 0 10px;font-weight:700}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input[type=text],textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 0}
+button,.btn{min-height:44px;font:600 15px inherit;font-family:inherit;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-width:64px;white-space:nowrap;padding:0 8px}
+.seg button[aria-pressed=true]{border:2px solid var(--acc)}
+.sw{width:18px;height:18px;border-radius:50%;border:1px solid #0003;flex:none}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.card{flex:0 0 78%;max-width:320px;scroll-snap-align:center;position:relative}
+@media(min-width:760px){.card{flex-basis:46%}}
+.card img{width:100%;display:block;border-radius:10px;box-shadow:0 6px 18px #0b1f4b33;background:#ccc}
+.card .ctl{display:flex;gap:6px;margin-top:6px}
+.card .ctl button{flex:1;min-height:40px;font-size:14px;padding:0}
+.card b{position:absolute;top:8px;left:8px;background:#000a;color:#fff;font-size:12px;border-radius:20px;padding:2px 9px}
+.empty{padding:40px 10px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:12px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);display:flex;gap:8px;z-index:5}
+.dock .go{flex:2;background:var(--acc);color:#fff;border:0;font-size:17px;min-height:52px}
+.dock .sv{flex:1;min-height:52px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+ol.steps{padding-left:20px;margin:6px 0 0;font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>카드뉴스 원클릭</h1><span id="cnt">0장</span></header>
+<main>
+ <div class="left">
+  <section>
+   <h2>1. 원고</h2>
+   <textarea id="src" rows="12" spellcheck="false"></textarea>
+   <p class="hint"><b>---</b> 줄로 카드를 나눕니다. 첫 카드=표지(1줄 제목, 나머지 부제). 그다음 카드는 1줄 소제목 + 본문.</p>
+   <div class="row" style="margin-top:10px">
+    <button class="pri" id="make">카드 만들기</button>
+    <label class="btn" style="margin:0;color:var(--ink)">사진 추가<input type="file" id="pick" accept="image/*" multiple hidden></label>
+   </div>
+  </section>
+  <section>
+   <h2>2. 디자인</h2>
+   <label>테마</label><div class="seg" id="themes"></div>
+   <label>비율</label><div class="seg" id="ratio"><button data-r="1350" aria-pressed="true">4:5 세로</button><button data-r="1080">1:1 정사각</button></div>
+   <div class="row">
+    <div><label for="brand">상단 라벨</label><input type="text" id="brand"></div>
+    <div><label for="author">작성자</label><input type="text" id="author"></div>
+   </div>
+   <label>표지 배경사진 (선택)</label>
+   <div class="row"><label class="btn" style="margin:0;color:var(--ink)">표지 사진 선택<input type="file" id="cover" accept="image/*" hidden></label><button id="nocover">사진 빼기</button></div>
+  </section>
+  <section>
+   <h2>3. 캡션 · 해시태그</h2>
+   <textarea id="cap" rows="5"></textarea>
+   <label for="tags">해시태그 (자동 저장)</label>
+   <input type="text" id="tags">
+   <p class="hint">업로드 버튼을 누르면 캡션+해시태그가 자동 복사됩니다. 인스타 문구 칸을 길게 눌러 붙여넣기 하세요.</p>
+  </section>
+ </div>
+ <div class="right">
+  <section>
+   <h2>미리보기 <span class="hint" style="font-weight:400">(좌우로 넘기기 · 순서 변경 가능)</span></h2>
+   <div class="strip" id="strip"></div>
+   <details style="margin-top:8px"><summary>업로드 방법 (처음 한 번만 확인)</summary>
+    <ol class="steps">
+     <li>아래 <b>인스타에 한번에 올리기</b> 누르기</li>
+     <li>공유창에서 <b>Instagram → 피드</b> 선택 (여러 장이 한 게시물로 들어갑니다)</li>
+     <li>필터 화면에서 <b>다음</b> → 문구 칸 길게 눌러 <b>붙여넣기</b> → <b>공유</b></li>
+     <li>공유창이 안 뜨면 <b>갤러리 저장</b> 후 인스타에서 여러 장 선택</li>
+    </ol>
+   </details>
+  </section>
+ </div>
+</main>
+<div class="dock"><button class="sv" id="save">갤러리 저장</button><button class="go" id="go">인스타에 한번에 올리기</button></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const THEMES=[
+ {n:'네이비',bg:'#0b1f4b',ink:'#ffffff',sub:'#b9c4e4',acc:'#ffd23f'},
+ {n:'화이트',bg:'#f6f4ef',ink:'#141414',sub:'#5a5a5a',acc:'#e0115f'},
+ {n:'블랙',bg:'#121212',ink:'#ffffff',sub:'#a8a8a8',acc:'#3ddc97'},
+ {n:'코랄',bg:'#ff6b4a',ink:'#ffffff',sub:'#ffe2d9',acc:'#1a1a1a'}
+];
+const SAMPLE=`일 잘하는 회의 5원칙
+팀장이 알려주는 30분 회의 습관
+---
+1. 목적을 한 줄로
+회의 초대장에 "이 회의가 끝나면 무엇이 결정되는가"를 한 줄로 적습니다.
+---
+2. 30분이 기본
+60분 회의는 30분으로. 시간이 줄면 논점이 선명해집니다.
+---
+3. 자료는 하루 전에
+회의 시간에 읽는 자료는 없습니다. 전날 공유하고 질문만 받습니다.
+---
+4. 결정은 그 자리에서
+"검토 후 공유"보다 "누가, 언제까지"를 정하고 마칩니다.
+---
+5. 회의록은 3줄
+결정사항 · 담당자 · 기한. 그 외는 적지 않습니다.
+---
+오늘부터 하나만
+다음 회의에서 원칙 하나만 실천해 보세요.
+저장하고 팀원에게 공유해 주세요.`;
+const st={theme:0,H:1350,items:[],coverImg:null,uid:0};
+const LS=k=>{try{return localStorage.getItem('cn_'+k)}catch(e){return null}};
+const SS=(k,v)=>{try{localStorage.setItem('cn_'+k,v)}catch(e){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200)};
+
+// 저장값 복원
+$('#src').value=LS('src')??SAMPLE;
+$('#brand').value=LS('brand')??'TEAM INSIGHT';
+$('#author').value=LS('author')??'김OO 팀장';
+$('#cap').value=LS('cap')??'회의가 길어지는 팀이라면 오늘 하나만 바꿔보세요.\n저장해두고 다음 회의 전에 다시 보기 📌';
+$('#tags').value=LS('tags')??'#카드뉴스 #팀장 #리더십 #회의문화 #일잘러';
+st.theme=+(LS('theme')||0);st.H=+(LS('H')||1350);
+['src','brand','author','cap','tags'].forEach(k=>$('#'+k).addEventListener('input',e=>SS(k,e.target.value)));
+
+function renderThemes(){
+ $('#themes').innerHTML=THEMES.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===st.theme}"><span class="sw" style="background:${t.bg}"></span>${t.n}</button>`).join('');
+ document.querySelectorAll('#ratio button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===st.H));
+}
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.theme=+b.dataset.i;SS('theme',st.theme);renderThemes();make()});
+$('#ratio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.H=+b.dataset.r;SS('H',st.H);renderThemes();make()});
+
+// 텍스트 줄바꿈 (한글은 글자 단위, 영문은 단어 단위 우선)
+function wrap(ctx,text,maxW){
+ const out=[];
+ for(const para of text.split('\n')){
+  if(!para.trim()){out.push('');continue}
+  let line='';
+  for(const word of para.split(/(\s+)/)){
+   if(ctx.measureText(line+word).width<=maxW){line+=word;continue}
+   if(line.trim()){out.push(line.trimEnd());line=''}
+   const w=word.replace(/^\s+/,'');
+   for(const ch of w){if(ctx.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}
+  }
+  if(line.trim())out.push(line.trimEnd());
+ }
+ return out;
+}
+function fit(ctx,text,maxW,maxH,size,min,weight,lh){
+ let s=size,lines;
+ do{ctx.font=`${weight} ${s}px Pretendard, sans-serif`;lines=wrap(ctx,text,maxW);if(lines.length*s*lh<=maxH)break;s-=4}while(s>min);
+ return{s,lines};
+}
+function cover(ctx,img,W,H){const r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
+
+function drawCard(blk,idx,total){
+ const W=1080,H=st.H,T=THEMES[st.theme],P=96;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const isCover=idx===0;let ink=T.ink,sub=T.sub,acc=T.acc;
+ x.fillStyle=T.bg;x.fillRect(0,0,W,H);
+ if(isCover&&st.coverImg){
+  cover(x,st.coverImg,W,H);
+  const g=x.createLinearGradient(0,H*.25,0,H);g.addColorStop(0,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.82)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);ink='#fff';sub='#e6e6e6';acc=T.acc==='#1a1a1a'?'#ffd23f':T.acc;
+ }
+ x.textBaseline='top';
+ // 상단 라벨 + 페이지
+ x.font='600 34px Pretendard, sans-serif';x.fillStyle=sub;x.fillText($('#brand').value,P,P-16);
+ x.textAlign='right';x.fillText(`${idx+1} / ${total}`,W-P,P-16);x.textAlign='left';
+ // 하단 작성자
+ x.fillStyle=acc;x.fillRect(P,H-P-4,56,6);
+ x.font='600 34px Pretendard, sans-serif';x.fillStyle=ink;x.fillText($('#author').value,P+76,H-P-20);
+ const lines=blk.split('\n');const head=lines[0]||'';const body=lines.slice(1).join('\n').trim();
+ const maxW=W-P*2;
+ if(isCover){
+  const tt=fit(x,head,maxW,H*.36,120,64,800,1.18);
+  const ss=body?fit(x,body,maxW,H*.16,50,34,500,1.4):{s:0,lines:[]};
+  let y=H-P-110-ss.lines.length*ss.s*1.4-(ss.lines.length?36:0)-tt.lines.length*tt.s*1.18;
+  x.fillStyle=acc;x.fillRect(P,y-48,120,12);
+  x.font=`800 ${tt.s}px Pretendard, sans-serif`;x.fillStyle=ink;
+  tt.lines.forEach(l=>{x.fillText(l,P,y);y+=tt.s*1.18});
+  y+=36;x.font=`500 ${ss.s}px Pretendard, sans-serif`;x.fillStyle=sub;
+  ss.lines.forEach(l=>{x.fillText(l,P,y);y+=ss.s*1.4});
+ }else{
+  let y=P+110;
+  const m=head.match(/^(\d+)[.)]\s*(.*)$/);
+  if(m){x.font='800 150px Pretendard, sans-serif';x.fillStyle=acc;x.fillText(m[1].padStart(2,'0'),P-6,y);y+=190}
+  const hh=fit(x,m?m[2]:head,maxW,H*.24,84,52,800,1.22);
+  x.font=`800 ${hh.s}px Pretendard, sans-serif`;x.fillStyle=ink;
+  hh.lines.forEach(l=>{x.fillText(l,P,y);y+=hh.s*1.22});
+  y+=40;x.fillStyle=acc;x.fillRect(P,y,80,6);y+=50;
+  const room=H-P-90-y;
+  const bb=fit(x,body,maxW,room,52,30,500,1.55);
+  x.font=`500 ${bb.s}px Pretendard, sans-serif`;x.fillStyle=sub;
+  bb.lines.forEach(l=>{x.fillText(l,P,y);y+=bb.s*1.55});
+ }
+ return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.93));
+}
+
+async function make(){
+ const blocks=$('#src').value.split(/\n\s*-{3,}\s*\n/).map(s=>s.trim()).filter(Boolean);
+ if(!blocks.length){toast('원고를 입력해 주세요');return}
+ try{await document.fonts.load('800 80px Pretendard');await document.fonts.load('500 40px Pretendard');await document.fonts.load('600 34px Pretendard')}catch(e){}
+ const gen=[];for(let i=0;i<blocks.length;i++){const b=await drawCard(blocks[i],i,blocks.length);gen.push({id:++st.uid,gen:true,blob:b,url:URL.createObjectURL(b)})}
+ // 기존 생성카드 교체, 추가 사진은 뒤에 유지
+ st.items.filter(i=>i.gen).forEach(i=>URL.revokeObjectURL(i.url));
+ st.items=[...gen,...st.items.filter(i=>!i.gen)];
+ renderStrip();
+}
+function renderStrip(){
+ const n=st.items.length;$('#cnt').textContent=n+'장';
+ if(!n){$('#strip').innerHTML='<div class="empty" style="flex:1">원고를 쓰고 [카드 만들기]를 누르거나<br>[사진 추가]로 이미지를 불러오세요</div>';return}
+ $('#strip').innerHTML=st.items.map((it,i)=>`<div class="card"><b>${i+1}${it.gen?'':' · 사진'}</b><img src="${it.url}" alt="카드 ${i+1}"><div class="ctl"><button data-a="l" data-i="${i}" aria-label="앞으로">◀</button><button data-a="r" data-i="${i}" aria-label="뒤로">▶</button><button data-a="d" data-i="${i}" aria-label="삭제">삭제</button></div></div>`).join('');
+ if(n>20)toast('인스타는 최대 20장까지 올릴 수 있어요 (현재 '+n+'장)');
+}
+$('#strip').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,L=st.items;
+ if(a==='d'){URL.revokeObjectURL(L[i].url);L.splice(i,1)}
+ if(a==='l'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
+ if(a==='r'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
+ renderStrip();
+});
+$('#make').addEventListener('click',()=>make().then(()=>toast(`카드 ${st.items.filter(i=>i.gen).length}장 생성 완료`)));
+$('#pick').addEventListener('change',e=>{for(const f of e.target.files)st.items.push({id:++st.uid,gen:false,blob:f,url:URL.createObjectURL(f)});e.target.value='';renderStrip()});
+$('#cover').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{st.coverImg=im;make()};im.src=URL.createObjectURL(f);e.target.value=''});
+$('#nocover').addEventListener('click',()=>{st.coverImg=null;make()});
+
+const caption=()=>[$('#cap').value.trim(),$('#tags').value.trim()].filter(Boolean).join('\n\n');
+const stamp=()=>{const d=new Date();return`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
+const files=()=>st.items.slice(0,20).map((it,i)=>new File([it.blob],`card_${stamp()}_${String(i+1).padStart(2,'0')}.jpg`,{type:it.blob.type||'image/jpeg'}));
+async function copyCap(){try{await navigator.clipboard.writeText(caption());return true}catch(e){return false}}
+function saveAll(){files().forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},i*350))}
+
+$('#go').addEventListener('click',async()=>{
+ if(!st.items.length){toast('먼저 카드를 만들어 주세요');return}
+ const fs=files();const data={files:fs};
+ const ok=await copyCap();
+ if(navigator.canShare&&navigator.canShare(data)){
+  try{await navigator.share(data);toast(ok?'캡션 복사됨 → 인스타 문구 칸에 붙여넣기':'공유 완료')}
+  catch(e){if(e.name!=='AbortError'){toast('공유 실패: 갤러리에 저장합니다');saveAll()}}
+ }else{toast('이 브라우저는 다중 공유 미지원 → 갤러리에 저장합니다');saveAll()}
+});
+$('#save').addEventListener('click',async()=>{if(!st.items.length){toast('먼저 카드를 만들어 주세요');return}await copyCap();saveAll();toast(`${Math.min(20,st.items.length)}장 저장 + 캡션 복사 완료`)});
+
+renderThemes();make();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
