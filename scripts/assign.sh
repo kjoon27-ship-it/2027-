@@ -6,9 +6,9 @@
 #   scripts/assign.sh list                 지시서 현황 보기
 #   scripts/assign.sh status <ID> <상태>   상태 변경 (대기|진행|검수|수정|완료)
 #
-# 어사이드 실행 명령 연결:
-#   ASIDE_CMD 환경변수에 어사이드를 실행하는 명령을 넣으면, 발행한 지시서를
-#   표준입력으로 바로 전달합니다. 예) export ASIDE_CMD="aside run"
+# 어사이드 전달:
+#   발행한 지시서는 `aside run`에 표준입력으로 바로 전달됩니다.
+#   다른 명령을 쓰려면 ASIDE_CMD를 바꾸고, 전달하지 않으려면 ASIDE_CMD=none 으로 실행합니다.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -57,11 +57,15 @@ case "$cmd" in
         -e "s/{{PART}}/$part/g" -e "s/{{DATE}}/$date/g" "$TEMPLATE" > "$out"
     mkdir -p "$ROOT/output/$id"
     echo "지시서 발행: tasks/$id.md  (담당: 어사이드 / $part)"
-    if [ -n "${ASIDE_CMD:-}" ]; then
-      echo "어사이드에게 전달: $ASIDE_CMD"
+    ASIDE_CMD="${ASIDE_CMD:-aside run}"
+    if [ "$ASIDE_CMD" = "none" ]; then
+      echo "전달 생략 (ASIDE_CMD=none)"
+    elif command -v "${ASIDE_CMD%% *}" >/dev/null 2>&1; then
+      echo "어사이드에게 전달: $ASIDE_CMD < tasks/$id.md"
       $ASIDE_CMD < "$out"
     else
-      echo "어사이드 전달 명령 미설정 → ASIDE_CMD를 설정하거나 지시서를 직접 전달하세요."
+      echo "'${ASIDE_CMD%% *}' 명령을 찾을 수 없습니다. 어사이드가 설치된 터미널에서 실행하세요:"
+      echo "  $ASIDE_CMD < tasks/$id.md"
     fi
     ;;
 esac
