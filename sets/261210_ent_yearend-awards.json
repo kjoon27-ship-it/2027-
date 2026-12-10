@@ -1,0 +1,45 @@
+{
+ "brand": "K콘텐츠 LAB",
+ "author": "@kcontentslab",
+ "theme": 4,
+ "H": 1350,
+ "date": "2026.12.10 THU",
+ "cat": "연예 화제",
+ "accent": "ent",
+ "source": "국제뉴스 · 제주교통복지신문 · Soompi · OSEN",
+ "src": "연말 시상식 일정,\\n한 장에 정리했어요\n12월 18일 KBS 가요대축제부터 31일 연기대상까지\n---\n가요 무대가 먼저 열려요\n1. 12/18(금) KBS 가요대축제 · KBS아레나\n2. 12/24(목)~25(금) SBS 가요대전 · 일산 킨텍스\n3. 12/31(목) MBC 가요대제전\n---\nSBS 가요대전, 30주년 첫 이틀 개최\n1. 30주년을 맞아 처음으로 이틀간 열려요\n2. 24일 MC 연준 · 안유진 · 성찬\n3. 25일 MC 지수 · 운학 · 신유\n---\n예능 시상식은 26일부터\n1. 12/26(토) KBS 연예대상 · 신동엽·성시경·나연\n2. 12/29(화) MBC 방송연예대상 · 전현무·장도연·미나미\n3. 12/30(수) SBS 연예대상 · 전현무·차태현·주우재\n---\n마지막 날은 KBS 연기대상\n1. 12/31(목) 생방송\n2. MC 장성규 · 최수영 · 문상민\n3. MBC·SBS 연기대상은 아직 일정 발표 전\n---\n> 매일 저녁 7시\\n오늘의 연예 화제\n@kcontentslab 팔로우하고 놓치지 마세요",
+ "cap": "연말 시상식 일정, 한 장에 정리했어요\n\n12월 18일 KBS 가요대축제를 시작으로 24~25일 SBS 가요대전(일산 킨텍스), 31일 MBC 가요대제전이 이어져요.\nSBS 가요대전은 30주년을 맞아 처음으로 이틀간 열려요.\n예능 시상식은 26일 KBS 연예대상, 29일 MBC 방송연예대상, 30일 SBS 연예대상 순서이고, 31일에는 KBS 연기대상이 생방송돼요. MBC·SBS 연기대상 일정은 아직 발표 전이에요.\n\n출처: 국제뉴스, 제주교통복지신문, Soompi, OSEN (보도·공식 발표 기준, 정정 요청은 DM)\n이미지: 안유진 © K-POPIT 케이팝잇 / CC BY 3.0, 킨텍스 © 뭘로할까 / CC BY-SA 4.0, TXT © K-POPIT 케이팝잇 / CC BY 3.0, 신동엽 © dispatchsns / CC BY 3.0, KBS 본관 © Garam / 저작자 표시 (Wikimedia Commons)\n본방 사수하려면 저장해 두세요",
+ "tags": "#K콘텐츠LAB #연말시상식 #SBS가요대전 #KBS가요대축제 #MBC가요대제전 #연예대상 #연기대상 #연예뉴스",
+ "photos": [
+  {
+   "card": 1,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Ahn_Yujin_for_FENDI.jpg",
+   "credit": "안유진 © K-POPIT 케이팝잇 / CC BY 3.0 (Wikimedia Commons)",
+   "y": 0.2
+  },
+  {
+   "card": 2,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/%ED%82%A8%ED%85%8D%EC%8A%A4.jpg",
+   "credit": "킨텍스 © 뭘로할까 / CC BY-SA 4.0 (Wikimedia Commons)",
+   "y": 0.5
+  },
+  {
+   "card": 3,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Tomorrow_X_Together_at_a_Dior_event_in_2025_01.jpg/1920px-Tomorrow_X_Together_at_a_Dior_event_in_2025_01.jpg",
+   "credit": "TXT © K-POPIT 케이팝잇 / CC BY 3.0 (Wikimedia Commons)",
+   "y": 0.2
+  },
+  {
+   "card": 4,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/180503_%EC%8B%A0%EB%8F%99%EC%97%BD.png",
+   "credit": "신동엽 © dispatchsns / CC BY 3.0 (Wikimedia Commons)",
+   "y": 0.2
+  },
+  {
+   "card": 5,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/KBS_Main_Building_in_2018.jpg/1920px-KBS_Main_Building_in_2018.jpg",
+   "credit": "KBS 본관 © Garam / 저작자 표시 (Wikimedia Commons)",
+   "y": 0.5
+  }
+ ]
+}

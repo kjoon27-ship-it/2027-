@@ -1,0 +1,45 @@
+{
+ "brand": "K콘텐츠 LAB",
+ "author": "@kcontentslab",
+ "theme": 4,
+ "H": 1350,
+ "date": "2026.12.11 FRI",
+ "cat": "K-POP",
+ "accent": "kpop",
+ "source": "Soompi · 제주교통복지신문 (KBS 발표 기준)",
+ "src": "뮤직뱅크 도쿄 페스티벌,\\n이번 주말 25팀 출격\n12월 12~13일 일본 국립경기장(MUFG 스타디움)\n---\n이틀간 열리는 KBS 글로벌 무대\n1. 12월 12일(토)·13일(일) 이틀 공연\n2. 도쿄 일본 국립경기장(MUFG 스타디움)\n3. 25팀 출연 (10월 20일 발표 라인업 기준)\n---\nMC는 사나·장원영·김재원\n1. 1일 차 TWICE 사나\n2. 2일 차 IVE 장원영\n3. 이틀 모두 배우 김재원\n---\n1일 차 라인업 12팀\n12월 12일(토)\n1. aespa · ATEEZ · RIIZE · TWS\n2. 나연 · MISAMO · NiziU · INI\n3. NCT WISH · 하츠투하츠 · 킥플립 · 알파드라이브원\n---\n2일 차 라인업 13팀\n12월 13일(일)\n1. Stray Kids · IVE · LE SSERAFIM · ITZY\n2. ZEROBASEONE · BOYNEXTDOOR · CORTIS · &TEAM\n3. 리센느 · NEXZ · xikers · TUIDE · AEN\n---\n> 주 3회 월·수·금\\nK-POP 아이돌 소식\n@kcontentslab 팔로우하고 놓치지 마세요",
+ "cap": "뮤직뱅크 도쿄 페스티벌, 이번 주말 25팀이 무대에 올라요\n\nKBS '2026 뮤직뱅크 글로벌 페스티벌 인 재팬'이 12월 12일(토)과 13일(일) 이틀간 도쿄 일본 국립경기장(MUFG 스타디움)에서 열려요.\nMC는 1일 차 TWICE 사나, 2일 차 IVE 장원영이 맡고, 배우 김재원은 이틀 모두 함께해요.\n1일 차에는 aespa·ATEEZ·RIIZE 등 12팀, 2일 차에는 Stray Kids·IVE·LE SSERAFIM 등 13팀이 출연해요. (10월 20일 발표 라인업 기준)\n\n출처: Soompi, 제주교통복지신문 (보도·공식 발표 기준, 정정 요청은 DM)\n이미지: 일본 국립경기장 © Arne Müseler / CC BY-SA 3.0 DE, © Dick Thomas Johnson / CC BY 2.0, 장원영 © K-POPIT 케이팝잇 / CC BY 4.0, aespa © David Lee / CC BY 2.0, Stray Kids © 티비텐 / CC BY 3.0 (Wikimedia Commons)\n최애 무대 날짜를 저장해 두고 확인해 보세요",
+ "tags": "#K콘텐츠LAB #뮤직뱅크 #뮤직뱅크글로벌페스티벌 #사나 #장원영 #스트레이키즈 #에스파 #케이팝",
+ "photos": [
+  {
+   "card": 1,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/New_national_stadium_tokyo_1.jpg/1920px-New_national_stadium_tokyo_1.jpg",
+   "credit": "© Arne Müseler / CC BY-SA 3.0 DE (Wikimedia Commons)",
+   "y": 0.6
+  },
+  {
+   "card": 2,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Japan_National_Stadium_Tokyo_2020_Olympics_%2851481561365%29.jpg/1920px-Japan_National_Stadium_Tokyo_2020_Olympics_%2851481561365%29.jpg",
+   "credit": "© Dick Thomas Johnson / CC BY 2.0 (Wikimedia Commons)",
+   "y": 0.5
+  },
+  {
+   "card": 3,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Jang_Won-young_of_Ive%2C_October_15%2C_2025.png",
+   "credit": "장원영 © K-POPIT 케이팝잇 / CC BY 4.0 (Wikimedia Commons)",
+   "y": 0.25
+  },
+  {
+   "card": 4,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Aespa_03.jpg/1920px-Aespa_03.jpg",
+   "credit": "aespa © David Lee / CC BY 2.0 (Wikimedia Commons)",
+   "y": 0.25
+  },
+  {
+   "card": 5,
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Stray_Kids_at_Incheon_Airport%2C_May_3%2C_2024.png/1920px-Stray_Kids_at_Incheon_Airport%2C_May_3%2C_2024.png",
+   "credit": "Stray Kids © 티비텐 / CC BY 3.0 (Wikimedia Commons)",
+   "y": 0.3
+  }
+ ]
+}
