@@ -201,6 +201,8 @@ try{const m=location.hash.match(/^#d=([\w-]+)/);if(m){
  history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast('새 카드뉴스가 도착했어요 → [인스타에 한번에 올리기]'),600);
 }}catch(e){}
 ['src','brand','author','cap','tags'].forEach(k=>$('#'+k).addEventListener('input',e=>SS(k,e.target.value)));
+// 앱이 이미 열린 탭에서 새 #d= 링크를 열면 주소의 해시만 바뀌고 새로고침되지 않으므로 직접 다시 불러온다
+addEventListener('hashchange',()=>{if(/^#d=/.test(location.hash))location.reload()});
 
 function renderThemes(){
  $('#themes').innerHTML=THEMES.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===st.theme}"><span class="sw" style="background:${t.bg}"></span>${t.n}</button>`).join('');
