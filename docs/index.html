@@ -296,6 +296,8 @@ function drawV3(x,blk,idx,total,W,H){
   const tt=fit(x,head,maxW,268*k,72,38,800,1.22,SERIF,2);
   y=lines3(x,tt.lines,L,y,tt.s,1.22,`800 ${tt.s}px ${SERIF}`,'#fff',24);
   if(body){const ss=fit(x,body,maxW,135*k,28,20,400,1.5,SANS,2);lines3(x,ss.lines,L,y+26,ss.s,1.5,`400 ${ss.s}px ${SANS}`,'rgba(255,255,255,.85)',14)}
+ }else if(/^>/.test(head)){drawV3Outro(x,head,body,acc,H,L,maxW,k)
+ }else if(v3List(body)){drawV3List(x,head,v3List(body),!!ph,acc,W,H,L,maxW,k)
  }else{
   let y=Math.round(320*k);
   x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+22;
@@ -303,6 +305,34 @@ function drawV3(x,blk,idx,total,W,H){
   y=lines3(x,hh.lines,L,y,hh.s,1.25,`800 ${hh.s}px ${SERIF}`,'#fff',24);
   if(body){const room=Math.min(460*k,H*.88-24-(y+32));const bb=fit(x,body,maxW,room,30,20,400,1.6,SANS,2);lines3(x,bb.lines,L,y+32,bb.s,1.6,`400 ${bb.s}px ${SANS}`,'rgba(255,255,255,.88)',14)}
  }
+}
+// v03 번호 목록 본문: 본문 줄이 "1. …" 형태로 2줄 이상이면 채널 본문처럼 큰 기울인 숫자 + 구분선 목록으로 그린다
+function v3List(body){const L=body.split('\n').map(l=>l.trim()).filter(Boolean),items=[],pre=[];for(const l of L){const m=l.match(/^(\d+)[.)]\s+(.+)$/);if(m)items.push([m[1],m[2]]);else if(!items.length)pre.push(l);else items[items.length-1][1]+='\n'+l}return items.length>=2?{pre:pre.join('\n'),items}:null}
+function drawV3List(x,head,lst,hasPh,acc,W,H,L,maxW,k){
+ let y=Math.round((hasPh?560:150)*k);
+ x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+22;
+ const hh=fit(x,head,maxW,160*k,56,34,800,1.25,SERIF,2);
+ y=lines3(x,hh.lines,L,y,hh.s,1.25,`800 ${hh.s}px ${SERIF}`,'#fff',24);
+ if(lst.pre){const ps=fit(x,lst.pre,maxW,90*k,26,20,400,1.45,SANS,2);y=lines3(x,ps.lines,L,y+10,ps.s,1.45,`400 ${ps.s}px ${SANS}`,'rgba(255,255,255,.72)',12)}
+ const top=y+(hasPh?28:70)*k,bot=H*.88-30,n=lst.items.length,rowH=Math.min((bot-top)/n,230*k),NX=L+6,TX=L+92,tw=maxW-92;
+ lst.items.forEach(([num,t],i)=>{
+  const ry=top+i*rowH;
+  if(i>0){x.fillStyle='rgba(255,255,255,.14)';x.fillRect(L,ry,maxW,1.5)}
+  const f=fit(x,t,tw,rowH-28,32,22,700,1.4,SANS,2),th=f.lines.length*f.s*1.4,ty=ry+(rowH-th)/2;
+  tx(x,num,NX,ry+rowH/2,`italic 700 46px ${SERIF}`,i===0?acc:'#fff',{base:'middle'});
+  lines3(x,f.lines,TX,ty,f.s,1.4,`700 ${f.s}px ${SANS}`,'#fff',14);
+ });
+}
+// v03 마무리 카드: 소제목이 ">"로 시작하면 채널 마지막 장처럼 2줄 큰 문구(2줄째 강조색) + 저장·공유 안내
+function drawV3Outro(x,head,body,acc,H,L,maxW,k){
+ const parts=head.replace(/^>\s*/,'').split('\n'),fs=76;
+ let y=Math.round(560*k)-(parts.length-1)*fs*0.6;
+ x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+26;
+ parts.forEach((p,i)=>{const f=fit(x,p,maxW,fs*1.3,fs,44,800,1.25,SERIF,2);y=lines3(x,f.lines.slice(0,1),L,y,f.s,1.25,`800 ${f.s}px ${SERIF}`,i===0?'#fff':acc,24)});
+ if(body){const b=fit(x,body,maxW,100*k,30,22,400,1.5,SANS,2);y=lines3(x,b.lines,L,y+30,b.s,1.5,`400 ${b.s}px ${SANS}`,'rgba(255,255,255,.82)',12)}
+ y+=56;const ic=(X,kind)=>{x.save();x.strokeStyle=acc;x.lineWidth=3;x.lineJoin='round';x.beginPath();if(kind==='save'){x.moveTo(X,y-14);x.lineTo(X+20,y-14);x.lineTo(X+20,y+16);x.lineTo(X+10,y+7);x.lineTo(X,y+16);x.closePath()}else{x.moveTo(X,y-2);x.lineTo(X+26,y-14);x.lineTo(X+18,y+16);x.lineTo(X+11,y+3);x.closePath();x.moveTo(X+11,y+3);x.lineTo(X+26,y-14)}x.stroke();x.restore()};
+ ic(L,'save');const w=tx(x,'나중에 보려면 저장',L+36,y+1,`600 26px ${SANS}`,'#fff',{base:'middle'});
+ ic(L+36+w+56,'share');tx(x,'친구에게 공유',L+36+w+56+40,y+1,`600 26px ${SANS}`,'#fff',{base:'middle'});
 }
 function drawCard(blk,idx,total){
  const W=1080,H=st.H,T=THEMES[st.theme],P=96;
