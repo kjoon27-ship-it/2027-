@@ -1,14 +1,32 @@
 [
  {
+  "file": "261217_jp_a_iu-tokyodome.json",
+  "date": "2026-12-17",
+  "slot": "jp_a",
+  "title": "[日本語] IU、2027年4月に東京ドーム公演"
+ },
+ {
+  "file": "261216_jp_a_tantara-netflix.json",
+  "date": "2026-12-16",
+  "slot": "jp_a",
+  "title": "[日本語] Netflix『タンタラの詩』12/11配信"
+ },
+ {
+  "file": "261214_jp_a_straykids-oricon.json",
+  "date": "2026-12-14",
+  "slot": "jp_a",
+  "title": "[日本語] Stray Kids『SUIATSU』オリコン初登場1位"
+ },
+ {
   "file": "261212_jp_a_musicbank-japan.json",
   "date": "2026-12-12",
   "slot": "jp_a",
-  "title": "[日本語] 年末ミューバン日本公演まとめ (12/12・13 国立競技場)"
+  "title": "[게시완료] [日本語] 年末ミューバン日本公演まとめ (12/12・13 国立競技場)"
  },
  {
   "file": "261211_jp_c_oshi-korean5.json",
   "date": "2026-12-11",
   "slot": "jp_c",
-  "title": "[日本語] 推しに使える韓国語5選"
+  "title": "[게시완료] [日本語] 推しに使える韓国語5選"
  }
 ]
