@@ -6,8 +6,9 @@
 <title>카드뉴스 원클릭</title>
 <meta name="theme-color" content="#0b1f4b">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
 <style>
@@ -46,6 +47,11 @@ button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
 .card .ctl{display:flex;gap:6px;margin-top:6px}
 .card .ctl button{flex:1;min-height:40px;font-size:14px;padding:0}
 .card b{position:absolute;top:8px;left:8px;background:#000a;color:#fff;font-size:12px;border-radius:20px;padding:2px 9px}
+.sets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.sets button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;padding:10px 12px;min-height:52px}
+.sets .tag{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#111}
+.sets .t{flex:1;font-weight:600;line-height:1.35}.sets .dt{flex:none;font-size:12px;color:var(--mute)}
+.sets button[aria-current="true"]{outline:2px solid var(--acc)}
 .empty{padding:40px 10px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:12px}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);display:flex;gap:8px;z-index:5}
 .dock .go{flex:2;background:var(--acc);color:#fff;border:0;font-size:17px;min-height:52px}
@@ -74,6 +80,11 @@ ol.steps{padding-left:20px;margin:6px 0 0;font-size:14px;color:var(--mute)}
 <header><h1>카드뉴스 원클릭</h1><span id="cnt">0장</span></header>
 <main>
  <div class="left">
+  <section id="setsBox">
+   <h2>만든 카드뉴스 <span class="hint" style="font-weight:400">(자동 제작 결과 · 눌러서 확인)</span></h2>
+   <div id="sets"><p class="hint">불러오는 중…</p></div>
+   <div class="row" style="margin-top:8px"><button id="setsRe">새로고침</button></div>
+  </section>
   <section>
    <h2>1. 원고</h2>
    <textarea id="src" rows="12" spellcheck="false"></textarea>
@@ -203,14 +214,17 @@ if(!(st.theme>=0&&st.theme<THEMES.length))st.theme=V3;
 const cleanSpecs=a=>(Array.isArray(a)?a:[]).filter(o=>o&&typeof o.url==='string'&&/^https:\/\//.test(o.url)&&+o.card>=1).slice(0,20).map(o=>({card:+o.card|0,url:o.url,credit:typeof o.credit==='string'?o.credit.slice(0,80):'',y:o.y>=0&&o.y<=1?+o.y:.5,full:!!o.full}));
 try{st.specs=cleanSpecs(JSON.parse(LS('photos')||'[]'))}catch(e){}
 // 링크로 받은 원고 자동 입력: #d=<base64url(JSON)>
-try{const m=location.hash.match(/^#d=([\w-]+)/);if(m){
- const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+// 원고 데이터(JSON) 적용: #d= 링크와 [만든 카드뉴스] 목록이 함께 사용
+function applyData(d){
  for(const k of ['src','brand','author','cap','tags'])if(typeof d[k]==='string'){$('#'+k).value=d[k];SS(k,d[k])}
  if(typeof d.src==='string'||d.photos){st.specs=cleanSpecs(d.photos);SS('photos',JSON.stringify(st.specs));st.local=null}
  // v03 항목(날짜·분류·기사 출처)은 게시물마다 달라서, 원고(src)가 오면 링크 값으로 교체 (없으면 비움)
  for(const k in V3F)if(typeof d[k]==='string'||typeof d.src==='string'){const v=typeof d[k]==='string'?d[k]:'';$('#'+V3F[k]).value=v;SS(k,v)}
  if(ACCENTS[d.accent]||d.accent==='auto'){st.accent=d.accent;SS('accent',st.accent)}
  if(d.theme>=0&&d.theme<THEMES.length){st.theme=d.theme|0;SS('theme',st.theme)}if(d.H===1080||d.H===1350){st.H=d.H;SS('H',st.H)}
+}
+try{const m=location.hash.match(/^#d=([\w-]+)/);if(m){
+ const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));applyData(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))));
  history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast('새 카드뉴스가 도착했어요 → [인스타에 한번에 올리기]'),600);
 }}catch(e){}
 ['src','brand','author','cap','tags'].forEach(k=>$('#'+k).addEventListener('input',e=>SS(k,e.target.value)));
@@ -296,6 +310,8 @@ function drawV3(x,blk,idx,total,W,H){
   const tt=fit(x,head,maxW,268*k,72,38,800,1.22,SERIF,2);
   y=lines3(x,tt.lines,L,y,tt.s,1.22,`800 ${tt.s}px ${SERIF}`,'#fff',24);
   if(body){const ss=fit(x,body,maxW,135*k,28,20,400,1.5,SANS,2);lines3(x,ss.lines,L,y+26,ss.s,1.5,`400 ${ss.s}px ${SANS}`,'rgba(255,255,255,.85)',14)}
+ }else if(/^>/.test(head)){drawV3Outro(x,head,body,acc,H,L,maxW,k)
+ }else if(v3List(body)){drawV3List(x,head,v3List(body),!!ph,acc,W,H,L,maxW,k)
  }else{
   let y=Math.round(320*k);
   x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+22;
@@ -303,6 +319,34 @@ function drawV3(x,blk,idx,total,W,H){
   y=lines3(x,hh.lines,L,y,hh.s,1.25,`800 ${hh.s}px ${SERIF}`,'#fff',24);
   if(body){const room=Math.min(460*k,H*.88-24-(y+32));const bb=fit(x,body,maxW,room,30,20,400,1.6,SANS,2);lines3(x,bb.lines,L,y+32,bb.s,1.6,`400 ${bb.s}px ${SANS}`,'rgba(255,255,255,.88)',14)}
  }
+}
+// v03 번호 목록 본문: 본문 줄이 "1. …" 형태로 2줄 이상이면 채널 본문처럼 큰 기울인 숫자 + 구분선 목록으로 그린다
+function v3List(body){const L=body.split('\n').map(l=>l.trim()).filter(Boolean),items=[],pre=[];for(const l of L){const m=l.match(/^(\d+)[.)]\s+(.+)$/);if(m)items.push([m[1],m[2]]);else if(!items.length)pre.push(l);else items[items.length-1][1]+='\n'+l}return items.length>=2?{pre:pre.join('\n'),items}:null}
+function drawV3List(x,head,lst,hasPh,acc,W,H,L,maxW,k){
+ let y=Math.round((hasPh?560:150)*k);
+ x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+22;
+ const hh=fit(x,head,maxW,160*k,56,34,800,1.25,SERIF,2);
+ y=lines3(x,hh.lines,L,y,hh.s,1.25,`800 ${hh.s}px ${SERIF}`,'#fff',24);
+ if(lst.pre){const ps=fit(x,lst.pre,maxW,90*k,26,20,400,1.45,SANS,2);y=lines3(x,ps.lines,L,y+10,ps.s,1.45,`400 ${ps.s}px ${SANS}`,'rgba(255,255,255,.72)',12)}
+ const top=y+(hasPh?28:70)*k,bot=H*.88-30,n=lst.items.length,rowH=Math.min((bot-top)/n,230*k),NX=L+6,TX=L+92,tw=maxW-92;
+ lst.items.forEach(([num,t],i)=>{
+  const ry=top+i*rowH;
+  if(i>0){x.fillStyle='rgba(255,255,255,.14)';x.fillRect(L,ry,maxW,1.5)}
+  const f=fit(x,t,tw,rowH-28,32,22,700,1.4,SANS,2),th=f.lines.length*f.s*1.4,ty=ry+(rowH-th)/2;
+  tx(x,num,NX,ry+rowH/2,`italic 700 46px ${SERIF}`,i===0?acc:'#fff',{base:'middle'});
+  lines3(x,f.lines,TX,ty,f.s,1.4,`700 ${f.s}px ${SANS}`,'#fff',14);
+ });
+}
+// v03 마무리 카드: 소제목이 ">"로 시작하면 채널 마지막 장처럼 2줄 큰 문구(2줄째 강조색) + 저장·공유 안내
+function drawV3Outro(x,head,body,acc,H,L,maxW,k){
+ const parts=head.replace(/^>\s*/,'').split('\n'),fs=76;
+ let y=Math.round(560*k)-(parts.length-1)*fs*0.6;
+ x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+26;
+ parts.forEach((p,i)=>{const f=fit(x,p,maxW,fs*1.3,fs,44,800,1.25,SERIF,2);y=lines3(x,f.lines.slice(0,1),L,y,f.s,1.25,`800 ${f.s}px ${SERIF}`,i===0?'#fff':acc,24)});
+ if(body){const b=fit(x,body,maxW,100*k,30,22,400,1.5,SANS,2);y=lines3(x,b.lines,L,y+30,b.s,1.5,`400 ${b.s}px ${SANS}`,'rgba(255,255,255,.82)',12)}
+ y+=56;const ic=(X,kind)=>{x.save();x.strokeStyle=acc;x.lineWidth=3;x.lineJoin='round';x.beginPath();if(kind==='save'){x.moveTo(X,y-14);x.lineTo(X+20,y-14);x.lineTo(X+20,y+16);x.lineTo(X+10,y+7);x.lineTo(X,y+16);x.closePath()}else{x.moveTo(X,y-2);x.lineTo(X+26,y-14);x.lineTo(X+18,y+16);x.lineTo(X+11,y+3);x.closePath();x.moveTo(X+11,y+3);x.lineTo(X+26,y-14)}x.stroke();x.restore()};
+ ic(L,'save');const w=tx(x,'나중에 보려면 저장',L+36,y+1,`600 26px ${SANS}`,'#fff',{base:'middle'});
+ ic(L+36+w+56,'share');tx(x,'친구에게 공유',L+36+w+56+40,y+1,`600 26px ${SANS}`,'#fff',{base:'middle'});
 }
 function drawCard(blk,idx,total){
  const W=1080,H=st.H,T=THEMES[st.theme],P=96;
@@ -491,6 +535,28 @@ $('#pubGo').addEventListener('click',async()=>{
 });
 igUI();
 renderThemes();make();
+// 만든 카드뉴스 목록: 자동 제작 작업이 cardnews-sets 브랜치 sets/에 저장 → 여기서 바로 확인
+const SETS='https://raw.githubusercontent.com/kjoon27-ship-it/2027-/cardnews-sets/sets/';
+const SLOT={kpop:['K-POP','#B7A6FF'],ent:['연예 화제','#E9B44C']};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+async function loadSets(){
+ const box=$('#sets');box.innerHTML='<p class="hint">불러오는 중…</p>';
+ try{const r=await fetch(SETS+'index.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const L=(await r.json()).filter(o=>o&&/^[\w.-]+\.json$/.test(o.file));
+  if(!L.length){box.innerHTML='<p class="hint">아직 만든 카드뉴스가 없어요.</p>';return}
+  box.innerHTML='<ul class="sets">'+L.slice(0,60).map(o=>{const t=SLOT[o.slot]||[o.slot||'기타','#ccd'];return`<li><button data-f="${esc(o.file)}"><span class="tag" style="background:${t[1]}">${esc(t[0])}</span><span class="t">${esc(o.title)}</span><span class="dt">${esc(o.date)}</span></button></li>`}).join('')+'</ul>';
+ }catch(e){box.innerHTML='<p class="hint">목록을 불러오지 못했어요. 인터넷 연결을 확인하고 [새로고침]을 눌러 주세요.</p>'}
+}
+$('#sets').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-f]');if(!b)return;
+ try{toast('카드뉴스 불러오는 중…');const r=await fetch(SETS+b.dataset.f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+  applyData(await r.json());document.querySelectorAll('#sets button').forEach(x=>x.setAttribute('aria-current',x===b));
+  renderThemes();await make();toast('카드 '+st.items.filter(i=>i.gen).length+'장 준비 완료 → [인스타에 한번에 올리기]');
+  if(innerWidth<760)$('#strip').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(err){toast('불러오기 실패: 잠시 후 다시 시도해 주세요')}
+});
+$('#setsRe').addEventListener('click',loadSets);
+loadSets();
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
