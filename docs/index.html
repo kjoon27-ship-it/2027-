@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..900&display=swap">
 <style>
 /* VOICE: 업무용 도구, 간결하고 단단하게
    IDEA: 휴대폰 속 인쇄소 — 원고를 넣으면 카드가 찍혀 나오고 바로 인스타로 발송
@@ -108,8 +109,11 @@ ol.steps{padding-left:20px;margin:6px 0 0;font-size:14px;color:var(--mute)}
      <div><label for="kcat">분류</label><input type="text" id="kcat" placeholder="예: K-POP, 연예, 게임"></div>
     </div>
     <label for="ksource">기사 출처 (모든 카드 아래)</label><input type="text" id="ksource" placeholder="예: MBC 뉴스투데이 · 뉴시스">
-    <label>강조색</label><div class="seg" id="accent"><button data-a="auto">자동</button><button data-a="kpop"><span class="sw" style="background:#B7A6FF"></span>K-POP</button><button data-a="ent"><span class="sw" style="background:#E9B44C"></span>연예</button><button data-a="game"><span class="sw" style="background:#F28C38"></span>게임</button></div>
-    <p class="hint">자동: 분류에 '연예·방송·영화·드라마'가 있으면 황금색, '게임·e스포츠'면 주황, 그 외는 연보라.</p>
+    <label>강조색</label><div class="seg" id="accent"><button data-a="auto">자동</button><button data-a="kpop"><span class="sw" style="background:#B7A6FF"></span>K-POP</button><button data-a="ent"><span class="sw" style="background:#E9B44C"></span>연예</button><button data-a="game"><span class="sw" style="background:#F28C38"></span>게임</button><button data-a="oshi"><span class="sw" style="background:#F4A3C4"></span>推し活</button><button data-a="kgo"><span class="sw" style="background:#7FD6C2"></span>韓国語</button></div>
+    <p class="hint">자동: 분류에 '연예·방송·영화·드라마·芸能'이 있으면 황금색, '게임·e스포츠'면 주황, '推し活'이면 분홍, '韓国語'면 민트, 그 외는 연보라.</p>
+    <label>카드 언어</label><div class="seg" id="lang"><button data-l="ko">한국어</button><button data-l="ja">日本語 (일본 채널)</button></div>
+    <div id="jaopts"><label for="kbadge">표지 배지 (일본어, 비우면 안 보임)</label><input type="text" id="kbadge" placeholder="예: 保存版"></div>
+    <p class="hint">日本語: 모든 글자를 Noto Sans JP로 그리고 일본어 줄바꿈 규칙(、。」 줄 첫머리 금지)을 씁니다. 표지 날짜 대신 배지·시리즈 라벨이 나옵니다.</p>
    </div>
    <label>표지 배경사진 (선택)</label>
    <div class="row"><label class="btn" style="margin:0;color:var(--ink)">표지 사진 선택<input type="file" id="cover" accept="image/*" hidden></label><button id="nocover">사진 모두 빼기</button></div>
@@ -179,7 +183,7 @@ const THEMES=[
  {n:'K콘텐츠 LAB',bg:'#1A1C24',ink:'#ffffff',sub:'#d9d9de',acc:'#B7A6FF',v3:true} // 확정 틀 v03 (2026-12-09)
 ];
 const V3=4,THEME_ORDER=[4,0,1,2,3]; // 화면 표시 순서: 확정 틀이 맨 앞
-const ACCENTS={kpop:'#B7A6FF',ent:'#E9B44C',game:'#F28C38'};
+const ACCENTS={kpop:'#B7A6FF',ent:'#E9B44C',game:'#F28C38',oshi:'#F4A3C4',kgo:'#7FD6C2'};
 const SAMPLE=`예시 그룹 새 앨범,\\n멤버 두 명 합류
 데뷔 5년 만의 첫 정규, 내년 1월 발매 예정
 ---
@@ -192,7 +196,7 @@ const SAMPLE=`예시 그룹 새 앨범,\\n멤버 두 명 합류
 ---
 팬들의 반응은?
 저장하고 친구에게 공유해 주세요.`;
-const st={theme:V3,accent:'auto',H:1350,items:[],local:null,specs:[],imgs:new Map(),uid:0};
+const st={theme:V3,accent:'auto',lang:'ko',H:1350,items:[],local:null,specs:[],imgs:new Map(),uid:0};
 const LS=k=>{try{return localStorage.getItem('cn_'+k)}catch(e){return null}};
 const SS=(k,v)=>{try{localStorage.setItem('cn_'+k,v)}catch(e){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200)};
@@ -207,6 +211,7 @@ const V3F={date:'kdate',cat:'kcat',source:'ksource'}; // 링크 키 → 입력�
 for(const k in V3F)$('#'+V3F[k]).value=LS(k)??'';
 st.theme=LS('theme')===null?V3:+LS('theme');st.H=+(LS('H')||1350);
 if(ACCENTS[LS('accent')])st.accent=LS('accent');
+if(LS('lang')==='ja')st.lang='ja';$('#kbadge').value=LS('badge')??'';
 // 확정 틀 v03을 기본으로: 이전 버전에서 쓰던 폰도 한 번만 v03으로 전환 (이후 직접 바꾼 테마는 유지)
 if(LS('tpl')!=='v03'){st.theme=V3;SS('theme',V3);SS('tpl','v03')}
 if(!(st.theme>=0&&st.theme<THEMES.length))st.theme=V3;
@@ -221,6 +226,9 @@ function applyData(d){
  // v03 항목(날짜·분류·기사 출처)은 게시물마다 달라서, 원고(src)가 오면 링크 값으로 교체 (없으면 비움)
  for(const k in V3F)if(typeof d[k]==='string'||typeof d.src==='string'){const v=typeof d[k]==='string'?d[k]:'';$('#'+V3F[k]).value=v;SS(k,v)}
  if(ACCENTS[d.accent]||d.accent==='auto'){st.accent=d.accent;SS('accent',st.accent)}
+ // 카드 언어(lang: "ja"=일본 채널)와 표지 배지도 게시물마다 다르므로 원고가 오면 링크 값으로 교체 (없으면 한국어·배지 없음)
+ if(typeof d.lang==='string'||typeof d.src==='string'){st.lang=d.lang==='ja'?'ja':'ko';SS('lang',st.lang)}
+ if(typeof d.badge==='string'||typeof d.src==='string'){const v=typeof d.badge==='string'?d.badge.slice(0,12):'';$('#kbadge').value=v;SS('badge',v)}
  if(d.theme>=0&&d.theme<THEMES.length){st.theme=d.theme|0;SS('theme',st.theme)}if(d.H===1080||d.H===1350){st.H=d.H;SS('H',st.H)}
 }
 try{const m=location.hash.match(/^#d=([\w-]+)/);if(m){
@@ -229,6 +237,7 @@ try{const m=location.hash.match(/^#d=([\w-]+)/);if(m){
 }}catch(e){}
 ['src','brand','author','cap','tags'].forEach(k=>$('#'+k).addEventListener('input',e=>SS(k,e.target.value)));
 for(const k in V3F)$('#'+V3F[k]).addEventListener('input',e=>SS(k,e.target.value));
+$('#kbadge').addEventListener('input',e=>SS('badge',e.target.value));
 // 앱이 이미 열린 탭에서 새 #d= 링크를 열면 주소의 해시만 바뀌고 새로고침되지 않으므로 직접 다시 불러온다
 addEventListener('hashchange',()=>{if(/^#d=/.test(location.hash))location.reload()});
 
@@ -237,12 +246,15 @@ function renderThemes(){
  document.querySelectorAll('#ratio button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===st.H));
  document.querySelectorAll('#accent button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.accent));
  $('#v3opts').hidden=!THEMES[st.theme].v3;
+ document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));$('#jaopts').hidden=st.lang!=='ja';
 }
 $('#accent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.accent=b.dataset.a;SS('accent',st.accent);renderThemes();make()});
+$('#lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.lang=b.dataset.l;SS('lang',st.lang);renderThemes();make()});
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.theme=+b.dataset.i;SS('theme',st.theme);renderThemes();make()});
 $('#ratio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.H=+b.dataset.r;SS('H',st.H);renderThemes();make()});
 
-// 텍스트 줄바꿈 (한글은 글자 단위, 영문은 단어 단위 우선)
+// 텍스트 줄바꿈 (한글·일본어는 글자 단위, 영문은 단어 단위 우선)
+const NOSTART='、。，．,.!?！？）)」』】〉》〕ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ・：；:;…‥〜～%％',NOEND='（(「『【〈《〔';
 function wrap(ctx,text,maxW){
  const out=[];
  for(const para of text.split('\n')){
@@ -252,7 +264,12 @@ function wrap(ctx,text,maxW){
    if(ctx.measureText(line+word).width<=maxW){line+=word;continue}
    if(line.trim()){out.push(line.trimEnd());line=''}
    const w=word.replace(/^\s+/,'');
-   for(const ch of w){if(ctx.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}
+   for(const ch of w){
+    if(ctx.measureText(line+ch).width<=maxW||!line){line+=ch;continue}
+    // 일본어 금칙: 、。」）ー 등은 줄 첫머리에 오지 않게 앞 줄 끝에 붙이고, 「（ 등 여는 괄호는 줄 끝에 남기지 않는다
+    if(NOSTART.includes(ch)){line+=ch;continue}
+    let carry='';while(line.length>1&&NOEND.includes(line.slice(-1))){carry=line.slice(-1)+carry;line=line.slice(0,-1)}
+    out.push(line);line=carry+ch}
   }
   if(line.trim())out.push(line.trimEnd());
  }
@@ -273,15 +290,17 @@ function drawCredit(x,t,rx,by){if(!t)return;x.save();x.font='500 24px Pretendard
 function loadImg(url){return new Promise(res=>{if(st.imgs.has(url))return res(true);const im=new Image();im.crossOrigin='anonymous';const to=setTimeout(()=>res(false),15000);im.onload=()=>{clearTimeout(to);try{const t=document.createElement('canvas').getContext('2d');t.drawImage(im,0,0,1,1);t.getImageData(0,0,1,1);st.imgs.set(url,im);res(true)}catch(e){res(false)}};im.onerror=()=>{clearTimeout(to);res(false)};im.src=url})}
 
 // ===== 확정 틀 v03: K콘텐츠 LAB 표지·본문 (03_시각/틀_v03 kcontents_card_cover/body.html 을 캔버스로 옮김) =====
-const SERIF="'Noto Serif KR','Nanum Myeongjo','나눔명조','Batang','바탕',serif",SANS="Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif";
+const SERIF_KO="'Noto Serif KR','Nanum Myeongjo','나눔명조','Batang','바탕',serif",SANS_KO="Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif",JP="'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif";
+let SERIF=SERIF_KO,SANS=SANS_KO; // 일본어 카드(lang ja)는 둘 다 Noto Sans JP 한 가지 (일본어 명조 없음, 카드스펙 v01)
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return`${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())} ${['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()]}`};
-function accentKey(){if(ACCENTS[st.accent])return st.accent;const c=$('#kcat').value;if(/게임|e\s*스포츠|이스포츠|game|esports/i.test(c))return'game';if(/연예|방송|영화|드라마|예능|배우|ent/i.test(c))return'ent';return'kpop'}
+function accentKey(){if(ACCENTS[st.accent])return st.accent;const c=$('#kcat').value;if(/推し活|オタ活/.test(c))return'oshi';if(/韓国語/.test(c))return'kgo';if(/芸能|ドラマ|バラエティ|映画/.test(c))return'ent';if(/게임|e\s*스포츠|이스포츠|game|esports/i.test(c))return'game';if(/연예|방송|영화|드라마|예능|배우|ent/i.test(c))return'ent';return'kpop'}
 function tx(x,t,X,Y,font,color,{ls=0,blur=12,align='left',base='top'}={}){x.save();x.font=font;x.fillStyle=color;x.textAlign=align;x.textBaseline=base;if('letterSpacing' in x)x.letterSpacing=ls+'px';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=blur;x.fillText(t,X,Y);const w=x.measureText(t).width;x.restore();return w}
 // CSS처럼 줄 높이(lh) 안에서 글자를 세로 가운데에 두고 여러 줄을 그린다. 다음 y를 돌려준다.
 function lines3(x,L,X,y,s,lh,font,color,blur){L.forEach(l=>{tx(x,l,X,y+(s*lh-s)/2,font,color,{blur});y+=s*lh});return y}
 function drawV3(x,blk,idx,total,W,H){
- const isCover=idx===0,acc=ACCENTS[accentKey()],L=64,R=W-64,maxW=R-L,k=H/1350;
+ const isCover=idx===0,acc=ACCENTS[accentKey()],L=64,R=W-64,maxW=R-L,k=H/1350,J=st.lang==='ja';
+ SERIF=J?JP:SERIF_KO;SANS=J?JP:SANS_KO;const TW=J?900:800; // 제목 굵기
  x.fillStyle='#1A1C24';x.fillRect(0,0,W,H);
  const ph=photoFor(idx);
  if(ph)cover(x,ph.img,0,0,W,H,ph.y);
@@ -303,30 +322,35 @@ function drawV3(x,blk,idx,total,W,H){
  if(isCover){
   // 날짜(기울인 명조) + 분류
   const dy=Math.round(H*.13),cat=$('#kcat').value.trim();
+  if(J){ // 일본어 표지: 왼쪽 위에 「保存版」 배지(채운 알약) + 시리즈 라벨
+   const bd=$('#kbadge').value.trim();let bx=L;
+   if(bd){x.save();x.font=`900 30px ${JP}`;const bw=x.measureText(bd).width+40;x.fillStyle=acc;x.beginPath();x.roundRect?x.roundRect(L,dy,bw,52,26):x.rect(L,dy,bw,52);x.fill();x.restore();tx(x,bd,L+20,dy+26,`900 30px ${JP}`,'#1A1C24',{base:'middle',blur:0});bx=L+bw+18}
+   if(cat)tx(x,cat,bx,dy+26,`700 26px ${JP}`,acc,{ls:2,base:'middle'});
+  }else{
   tx(x,$('#kdate').value.trim()||today(),L,dy+3.4,`italic 600 34px ${SERIF}`,acc,{ls:.68,blur:14});
-  if(cat)tx(x,cat,L,dy+34*1.2+10+3,`700 20px ${SANS}`,acc,{ls:3.2});
+  if(cat)tx(x,cat,L,dy+34*1.2+10+3,`700 20px ${SANS}`,acc,{ls:3.2});}
   let y=Math.round(515*k);
   x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+22;
-  const tt=fit(x,head,maxW,268*k,72,38,800,1.22,SERIF,2);
-  y=lines3(x,tt.lines,L,y,tt.s,1.22,`800 ${tt.s}px ${SERIF}`,'#fff',24);
+  const tt=J?fit(x,head,maxW,268*k,104,56,TW,1.2,SERIF,2):fit(x,head,maxW,268*k,72,38,800,1.22,SERIF,2);
+  y=lines3(x,tt.lines,L,y,tt.s,J?1.2:1.22,`${TW} ${tt.s}px ${SERIF}`,'#fff',24);
   if(body){const ss=fit(x,body,maxW,135*k,28,20,400,1.5,SANS,2);lines3(x,ss.lines,L,y+26,ss.s,1.5,`400 ${ss.s}px ${SANS}`,'rgba(255,255,255,.85)',14)}
- }else if(/^>/.test(head)){drawV3Outro(x,head,body,acc,H,L,maxW,k)
- }else if(v3List(body)){drawV3List(x,head,v3List(body),!!ph,acc,W,H,L,maxW,k)
+ }else if(/^>/.test(head)){drawV3Outro(x,head,body,acc,H,L,maxW,k,J)
+ }else if(v3List(body)){drawV3List(x,head,v3List(body),!!ph,acc,W,H,L,maxW,k,TW)
  }else{
   let y=Math.round(320*k);
   x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+22;
   const hh=fit(x,head,maxW,215*k,56,34,800,1.25,SERIF,2);
-  y=lines3(x,hh.lines,L,y,hh.s,1.25,`800 ${hh.s}px ${SERIF}`,'#fff',24);
+  y=lines3(x,hh.lines,L,y,hh.s,1.25,`${TW} ${hh.s}px ${SERIF}`,'#fff',24);
   if(body){const room=Math.min(460*k,H*.88-24-(y+32));const bb=fit(x,body,maxW,room,30,20,400,1.6,SANS,2);lines3(x,bb.lines,L,y+32,bb.s,1.6,`400 ${bb.s}px ${SANS}`,'rgba(255,255,255,.88)',14)}
  }
 }
 // v03 번호 목록 본문: 본문 줄이 "1. …" 형태로 2줄 이상이면 채널 본문처럼 큰 기울인 숫자 + 구분선 목록으로 그린다
 function v3List(body){const L=body.split('\n').map(l=>l.trim()).filter(Boolean),items=[],pre=[];for(const l of L){const m=l.match(/^(\d+)[.)]\s+(.+)$/);if(m)items.push([m[1],m[2]]);else if(!items.length)pre.push(l);else items[items.length-1][1]+='\n'+l}return items.length>=2?{pre:pre.join('\n'),items}:null}
-function drawV3List(x,head,lst,hasPh,acc,W,H,L,maxW,k){
+function drawV3List(x,head,lst,hasPh,acc,W,H,L,maxW,k,TW=800){
  let y=Math.round((hasPh?560:150)*k);
  x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+22;
  const hh=fit(x,head,maxW,160*k,56,34,800,1.25,SERIF,2);
- y=lines3(x,hh.lines,L,y,hh.s,1.25,`800 ${hh.s}px ${SERIF}`,'#fff',24);
+ y=lines3(x,hh.lines,L,y,hh.s,1.25,`${TW} ${hh.s}px ${SERIF}`,'#fff',24);
  if(lst.pre){const ps=fit(x,lst.pre,maxW,90*k,26,20,400,1.45,SANS,2);y=lines3(x,ps.lines,L,y+10,ps.s,1.45,`400 ${ps.s}px ${SANS}`,'rgba(255,255,255,.72)',12)}
  const top=y+(hasPh?28:70)*k,bot=H*.88-30,n=lst.items.length,rowH=Math.min((bot-top)/n,230*k),NX=L+6,TX=L+92,tw=maxW-92;
  lst.items.forEach(([num,t],i)=>{
@@ -338,19 +362,20 @@ function drawV3List(x,head,lst,hasPh,acc,W,H,L,maxW,k){
  });
 }
 // v03 마무리 카드: 소제목이 ">"로 시작하면 채널 마지막 장처럼 2줄 큰 문구(2줄째 강조색) + 저장·공유 안내
-function drawV3Outro(x,head,body,acc,H,L,maxW,k){
- const parts=head.replace(/^>\s*/,'').split('\n'),fs=76;
- let y=Math.round(560*k)-(parts.length-1)*fs*0.6;
+function drawV3Outro(x,head,body,acc,H,L,maxW,k,J=false){
+ const parts=head.replace(/^>\s*/,'').split('\n'),fs=J?72:76,TW=J?900:800;
+ // 일본어 마지막 장은 기준일·出典·画像©·운영 표시가 본문에 들어가므로 제목을 위로 올리고 본문 칸을 넓힌다
+ let y=Math.round((J?300:560)*k)-(parts.length-1)*fs*0.6;
  x.fillStyle=acc;x.fillRect(L,y,48,3);y+=3+26;
- parts.forEach((p,i)=>{const f=fit(x,p,maxW,fs*1.3,fs,44,800,1.25,SERIF,2);y=lines3(x,f.lines.slice(0,1),L,y,f.s,1.25,`800 ${f.s}px ${SERIF}`,i===0?'#fff':acc,24)});
- if(body){const b=fit(x,body,maxW,100*k,30,22,400,1.5,SANS,2);y=lines3(x,b.lines,L,y+30,b.s,1.5,`400 ${b.s}px ${SANS}`,'rgba(255,255,255,.82)',12)}
+ parts.forEach((p,i)=>{const f=fit(x,p,maxW,fs*1.3,fs,44,TW,1.25,SERIF,2);y=lines3(x,f.lines.slice(0,1),L,y,f.s,1.25,`${TW} ${f.s}px ${SERIF}`,i===0?'#fff':acc,24)});
+ if(body){const b=J?fit(x,body,maxW,H*.88-y-150,28,18,500,1.55,SANS,1):fit(x,body,maxW,100*k,30,22,400,1.5,SANS,2);y=lines3(x,b.lines,L,y+30,b.s,J?1.55:1.5,`${J?500:400} ${b.s}px ${SANS}`,'rgba(255,255,255,.82)',12)}
  y+=56;const ic=(X,kind)=>{x.save();x.strokeStyle=acc;x.lineWidth=3;x.lineJoin='round';x.beginPath();if(kind==='save'){x.moveTo(X,y-14);x.lineTo(X+20,y-14);x.lineTo(X+20,y+16);x.lineTo(X+10,y+7);x.lineTo(X,y+16);x.closePath()}else{x.moveTo(X,y-2);x.lineTo(X+26,y-14);x.lineTo(X+18,y+16);x.lineTo(X+11,y+3);x.closePath();x.moveTo(X+11,y+3);x.lineTo(X+26,y-14)}x.stroke();x.restore()};
- ic(L,'save');const w=tx(x,'나중에 보려면 저장',L+36,y+1,`600 26px ${SANS}`,'#fff',{base:'middle'});
- ic(L+36+w+56,'share');tx(x,'친구에게 공유',L+36+w+56+40,y+1,`600 26px ${SANS}`,'#fff',{base:'middle'});
+ ic(L,'save');const w=tx(x,J?'保存して見返す':'나중에 보려면 저장',L+36,y+1,`600 26px ${SANS}`,'#fff',{base:'middle'});
+ ic(L+36+w+56,'share');tx(x,J?'推し活仲間にシェア':'친구에게 공유',L+36+w+56+40,y+1,`600 26px ${SANS}`,'#fff',{base:'middle'});
 }
 function drawCard(blk,idx,total){
  const W=1080,H=st.H,T=THEMES[st.theme],P=96;
- const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=W;c.height=H;c.lang=st.lang;const x=c.getContext('2d');if('lang' in x)x.lang=st.lang;
  if(T.v3){drawV3(x,blk,idx,total,W,H);return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.93))}
  const isCover=idx===0;let ink=T.ink,sub=T.sub,acc=T.acc;
  x.fillStyle=T.bg;x.fillRect(0,0,W,H);
@@ -405,6 +430,7 @@ async function make(){
  if(!blocks.length){toast('원고를 입력해 주세요');return}
  try{await document.fonts.load('800 80px Pretendard');await document.fonts.load('500 40px Pretendard');await document.fonts.load('600 34px Pretendard')}catch(e){}
  if(THEMES[st.theme].v3)try{const t=$('#src').value+$('#kdate').value+today()+'0123456789.';await document.fonts.load(`400 30px Pretendard`);await document.fonts.load(`700 24px Pretendard`);await document.fonts.load(`800 72px 'Noto Serif KR'`,t);await document.fonts.load(`600 34px 'Noto Serif KR'`,t+'LAB')}catch(e){}
+ if(st.lang==='ja')try{const t=$('#src').value+$('#ksource').value+$('#kcat').value+$('#kbadge').value+$('#author').value+'0123456789/保存して見返す推し活仲間にシェア';for(const w of [400,500,600,700,900])await document.fonts.load(`${w} 40px 'Noto Sans JP'`,t)}catch(e){}
  const need=[...new Set(st.specs.filter(o=>o.card<=blocks.length).map(o=>o.url))];
  if(need.length){$('#phint').textContent=`사진 ${need.length}장 불러오는 중…`;const r=await Promise.all(need.map(loadImg));const bad=r.filter(v=>!v).length;
   $('#phint').textContent=bad?`사진 ${bad}장을 불러오지 못해 사진 없이 만들었어요 (주소 또는 외부 사용 허용 여부 확인)`:`링크 사진 ${need.length}장 적용됨`;if(bad)toast(`사진 ${bad}장 불러오기 실패 → 사진 없이 생성`)}
@@ -537,11 +563,14 @@ igUI();
 renderThemes();make();
 // 만든 카드뉴스 목록: 자동 제작 작업이 cardnews-sets 브랜치 sets/에 저장 → 여기서 바로 확인
 const SETS='https://raw.githubusercontent.com/kjoon27-ship-it/2027-/cardnews-sets/sets/';
-const SLOT={kpop:['K-POP','#B7A6FF'],ent:['연예 화제','#E9B44C']};
+const SLOT={kpop:['K-POP','#B7A6FF'],ent:['연예 화제','#E9B44C'],jp_a:['JP 화제','#B7A6FF'],jp_b:['JP 推し活','#F4A3C4'],jp_c:['JP 韓国語','#7FD6C2']};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 async function loadSets(){
  const box=$('#sets');box.innerHTML='<p class="hint">불러오는 중…</p>';
- try{const r=await fetch(SETS+'index.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const L=(await r.json()).filter(o=>o&&/^[\w.-]+\.json$/.test(o.file));
+ // 한국어 목록(index.json) + 일본어 채널 목록(index_jp.json)을 합쳐 날짜 최신순으로 보여 준다. 일본어 목록은 이 버전 이후 앱에서만 보인다(예전 앱은 일본어 카드를 그리지 못하므로).
+ const get=async f=>{try{const r=await fetch(SETS+f+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
+ try{const [ko,ja]=await Promise.all([get('index.json'),get('index_jp.json')]);if(!ko&&!ja)throw 0;
+  const L=[...(ja||[]),...(ko||[])].filter(o=>o&&/^[\w.-]+\.json$/.test(o.file)).sort((p,q)=>String(q.date).localeCompare(String(p.date)));
   if(!L.length){box.innerHTML='<p class="hint">아직 만든 카드뉴스가 없어요.</p>';return}
   box.innerHTML='<ul class="sets">'+L.slice(0,60).map(o=>{const t=SLOT[o.slot]||[o.slot||'기타','#ccd'];return`<li><button data-f="${esc(o.file)}"><span class="tag" style="background:${t[1]}">${esc(t[0])}</span><span class="t">${esc(o.title)}</span><span class="dt">${esc(o.date)}</span></button></li>`}).join('')+'</ul>';
  }catch(e){box.innerHTML='<p class="hint">목록을 불러오지 못했어요. 인터넷 연결을 확인하고 [새로고침]을 눌러 주세요.</p>'}
