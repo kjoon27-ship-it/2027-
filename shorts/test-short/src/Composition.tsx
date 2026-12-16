@@ -4,7 +4,9 @@ import "@fontsource/noto-sans-kr/900.css";
 import {
   AbsoluteFill,
   Composition,
+  OffthreadVideo,
   Sequence,
+  staticFile,
   interpolate,
   spring,
   useCurrentFrame,
@@ -23,12 +25,12 @@ const POINT = 115; // ~3.8s each
 const CTA = 60; // last 2s
 const TOTAL = HOOK + POINT * 3 + CTA; // 450 = 15s
 
-type Point = { keyword: string; line1: string; line2: string };
+type Point = { keyword: string; line1: string; line2: string; clip?: string };
 
 const POINTS: Point[] = [
-  { keyword: "직캠", line1: "무대 직캠 조회수가", line2: "본 영상보다 먼저 오른다" },
-  { keyword: "해외 댓글", line1: "영어·스페인어 댓글이", line2: "한국어보다 많아진다" },
-  { keyword: "역주행", line1: "발매 몇 달 뒤", line2: "음원 순위가 다시 오른다" },
+  { keyword: "직캠", line1: "무대 직캠 조회수가", line2: "본 영상보다 먼저 오른다", clip: "clip1.mp4" },
+  { keyword: "해외 댓글", line1: "영어·스페인어 댓글이", line2: "한국어보다 많아진다", clip: "clip2.mp4" },
+  { keyword: "역주행", line1: "발매 몇 달 뒤", line2: "음원 순위가 다시 오른다", clip: "clip3.mp4" },
 ];
 
 const Dots: React.FC<{ active: number }> = ({ active }) => (
@@ -101,6 +103,14 @@ const PointScene: React.FC<{ p: Point; n: number }> = ({ p, n }) => {
   const pop = spring({ frame, fps, config: { damping: 10, mass: 0.6 } });
   const sub = interpolate(frame, [8, 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
+    <>
+    {p.clip && (
+      <AbsoluteFill>
+        <OffthreadVideo src={staticFile(p.clip)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        {/* dark wash keeps the black/yellow look over any footage */}
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0.35) 35%, rgba(10,10,10,0.8) 100%)" }} />
+      </AbsoluteFill>
+    )}
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 90 }}>
       <div style={{ fontFamily: HEAD, color: YELLOW, fontSize: 64, opacity: 0.85 }}>신호 {n}</div>
       <div
@@ -112,6 +122,7 @@ const PointScene: React.FC<{ p: Point; n: number }> = ({ p, n }) => {
           textAlign: "center",
           transform: `scale(${pop})`,
           margin: "20px 0 70px",
+          textShadow: "0 6px 24px rgba(0,0,0,0.85)",
         }}
       >
         {p.keyword}
@@ -136,6 +147,7 @@ const PointScene: React.FC<{ p: Point; n: number }> = ({ p, n }) => {
         {p.line2}
       </div>
     </AbsoluteFill>
+    </>
   );
 };
 
