@@ -1,0 +1,3 @@
+Noto Sans KR (wght 800 instance) — SIL Open Font License 1.1
+Source: https://github.com/google/fonts/tree/main/ofl/notosanskr
+License text: https://openfontlicense.org

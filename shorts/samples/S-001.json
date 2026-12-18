@@ -1,0 +1,29 @@
+{
+  "id": "S-001",
+  "scenes": [
+    {"dur": 3, "text": "방금 그 장면,\n왜 눈에 박힐까?", "color": "0x0d0d12", "size": 92},
+    {"dur": 4, "text": "① 조명 한 가지 색\n시선을 한 점에 모은다", "color": "0x1a1030"},
+    {"dur": 4, "text": "② 대칭 구도\n무대가 두 배로 커 보인다", "color": "0x10202a"},
+    {"dur": 4, "text": "③ 3초마다 컷 전환\n지루할 틈이 없다", "color": "0x2a1410"},
+    {"dur": 4, "text": "행사 무대에도\n그대로 쓸 수 있다", "color": "0x0d0d12"},
+    {"dur": 3, "text": "K CONTENT LAB\n저장해두고 다음 기획에", "color": "0x0d0d12", "size": 72}
+  ],
+  "task": {
+    "status": "우리 파트 완성 / 리믹스 게시 대기 (어사이드)",
+    "platform": "YouTube Shorts",
+    "remix": {
+      "tool": "Cut (1~5초, MV 영상+소리 그대로)",
+      "position": "맨 앞 (우리 파트 앞)",
+      "source_url": "TBD — 어사이드가 공식 채널 MV URL 기입",
+      "channel": "TBD — 아티스트·소속사 공식 채널명",
+      "segment": "TBD — 예: 0:45-0:49",
+      "remix_available": "TBD — 앱에서 리믹스 버튼 표시 여부 (권리자가 끄면 불가)"
+    },
+    "music": {
+      "source": "YouTube 앱 '사운드' 라이브러리 (앱 안에서 추가)",
+      "title": "TBD",
+      "artist": "TBD"
+    },
+    "caption_note": "자막은 own_part.mp4 에 이미 들어 있음. 앱에서 텍스트 중복 추가하지 않음."
+  }
+}
