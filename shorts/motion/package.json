@@ -1,0 +1,26 @@
+{
+  "name": "shorts-motion",
+  "version": "1.0.0",
+  "description": "모션그래픽 24원칙 공용 유틸 (Remotion)",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "remotion studio demo/index.ts",
+    "render:demo": "remotion render demo/index.ts MotionDemo out/motion-demo.mp4",
+    "check": "node scripts/motion-check.mjs src demo",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
