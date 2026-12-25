@@ -10,10 +10,12 @@ seg=[max(2.2,d[0]+.35)]+[max(2.1,x+.4) for x in d[1:6]]+[max(2.6,x+.45) for x in
 S=np.concatenate([[0],np.cumsum(seg)]);TT=float(S[-1]);N=int(TT*FPS)
 VY,VH=560,608
 CLIP=os.environ.get('CLIPS')   # 폴더에 <영상ID>/%04d.jpg 가 있으면 실제 영상 사용
-base={x[4]:Image.open(f'th/{x[4]}.jpg').convert('RGB') for x in T}
+base={x[4]:Image.open(f'{CLIP}/{x[4]}/0030.jpg' if CLIP else f'th/{x[4]}.jpg').convert('RGB') for x in T}
 def frame(vid,t):
-    if CLIP and os.path.isdir(f'{CLIP}/{vid}'):
-        n=len(os.listdir(f'{CLIP}/{vid}'));return Image.open(f'{CLIP}/{vid}/{1+min(n-1,int(t*FPS)):04d}.jpg').convert('RGB'),1
+    if CLIP:   # 원본은 2초(60프레임)만 재생하고, 이후는 마지막 장면을 멈춘 채 천천히 확대
+        i=int(t*FPS);im=Image.open(f'{CLIP}/{vid}/{1+min(59,i):04d}.jpg').convert('RGB');z=1+.03*max(0,t-2)
+        if t>2: im=Image.blend(im,Image.new('RGB',im.size,INK),min(.35,(t-2)*1.2))
+        return im,z
     return base[vid],1+.03*t
 def put(im,vid,t):
     s,z=frame(vid,t);w,h=s.width/z,s.height/z;x,y=(s.width-w)/2,(s.height-h)/2
@@ -81,7 +83,7 @@ if __name__=='__main__':
         ts=[1.2]+[S[j]+1.5 for j in(1,2,5,8,9,10)]+[TT-.8];o=Image.new('RGB',(4*430,2*764))
         for j,t in enumerate(ts):o.paste(draw(int(t*FPS)).resize((430,764)),(j%4*430,j//4*764))
         o.save('still.jpg',quality=92)
-    elif m=='audio':audio('mix.wav')
+    elif m=='audio':audio(os.path.join(os.environ.get('OUT','.'),'mix.wav'))
     else:
         a,b=int(sys.argv[2]),int(sys.argv[3]);p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',m],stdin=subprocess.PIPE)
         for i in range(a,min(b,N)):p.stdin.write(draw(i).tobytes())
