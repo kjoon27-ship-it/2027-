@@ -1,0 +1,77 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:P;src:url(P.ttf);font-weight:45 920}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:#11131c;color:#fff;font-family:P;overflow:hidden;position:relative;word-break:keep-all}
+canvas{position:absolute;inset:0}
+.a{position:absolute;left:80px;width:880px;opacity:0}
+.h{font-weight:900;font-size:128px;line-height:1.12;letter-spacing:-.045em}
+.y{color:#ffe14d}.r{color:#ff6a5c}
+.s{font-weight:700;font-size:46px;line-height:1.35;color:#c9cddb;letter-spacing:-.02em}
+#top{top:190px;opacity:1;font-weight:800;font-size:36px;display:flex;justify-content:space-between;color:#c9cddb}#top b{color:#ffe14d;font-weight:900}
+#cap{text-wrap:balance;top:1440px;opacity:1;text-align:center;font-weight:800;font-size:46px;line-height:1.3;height:130px}
+#cap span{background:#fff;color:#11131c;padding:6px 20px;border-radius:10px;-webkit-box-decoration-break:clone}
+#tl{top:275px;height:110px}#tl i{position:absolute;top:22px;height:8px;border-radius:4px;background:#363a4c;left:0;width:880px}#tl i+i{background:#ffe14d}
+#tl u{position:absolute;text-decoration:none;font-weight:900;font-size:42px;top:50px;color:#8b90a5}
+#num{top:575px;font-weight:900;font-size:250px;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}#num small{font-size:90px;margin-left:12px}
+.row{display:flex;justify-content:space-between;align-items:center;border-top:4px solid #fff;padding:32px 0}.row p{font-weight:700;font-size:48px;color:#c9cddb}.row b{font-weight:900;font-size:70px;letter-spacing:-.04em}
+</style><canvas id=c width=1080 height=1920></canvas>
+<div class=a id=top><b>케이팝 언더독</b><span>리센느 · MBC 가요대제전</span></div>
+<div class=a id=tl><i></i><i id=bar></i><u style="left:0" id=d1>12.23</u><u style="left:385px" id=d2>12.24</u><u style="right:0" id=d3>12.29</u></div>
+<div class="a h" id=h1 style="top:300px">팬 <span class=r>300명</span><br>취소했다가</div>
+<div class="a h" id=h2 style="top:596px">하루 만에<br><span class=y>원상 복구?</span></div>
+<div class="a h" id=t0 style="top:420px;font-size:116px">리센느<br>가요대제전 사녹</div>
+<div class="a h" id=b1 style="top:420px;font-size:104px">단독 → <span class=r>합동</span></div>
+<div class="a h" id=b2 style="top:420px;font-size:104px">다시 <span class=y>단독</span>으로</div>
+<div class=a id=num><span id=n>500</span><small>명</small></div>
+<div class="a s" id=n1 style="top:835px"></div>
+<div class="a h" id=c1 style="top:420px;font-size:112px">소속사가 방송국과<br><span class=y>다시 의논</span></div>
+<div class="a h" id=c2 style="top:745px;font-size:84px;text-align:center;color:#11131c"><span style="background:#ffe14d;padding:10px 44px;border-radius:14px">단독 사녹 확정</span></div>
+<div class="a row" id=r1 style="top:395px"><p>체크 시간</p><b>7AM~8:30AM 그대로</b></div>
+<div class="a row" id=r2 style="top:545px"><p>못 가도</p><b class=y>불이익 없음</b></div>
+<div class="a s" id=r3 style="top:705px;font-size:38px">교통편·숙박 등 개인 사유 불참, 이번 방송에 한함<br>지각은 7:50AM까지만 인정 (공식 공지)</div>
+<div class="a h" id=e1 style="top:420px;font-size:116px">결국 12월 29일<br><span class=y>단독으로 갑니다</span></div>
+<div class="a h" id=e2 style="top:420px;font-size:116px">이번 대응,<br><span class=y>어떻게 보세요?</span></div>
+<div class="a s" id=e3 style="top:700px">댓글로 의견 남겨 주세요</div>
+<div class="a" id=src style="top:1450px;font-size:29px;font-weight:600;line-height:1.45;color:#aeb3c6;text-align:center">출처: 더뮤즈엔터테인먼트 공지(12/23·12/24)<br>뉴스엔 · 마이데일리 · MHN스포츠 · 매일경제 보도</div>
+<div class=a id=cap><span></span></div>
+<script>
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),E=x=>1-Math.pow(1-cl(x),4),g=c.getContext('2d');
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,N=500,ph=[...Array(N)].map(R);
+const ord=[...Array(N).keys()].map(i=>[R(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),rank=[];ord.forEach((i,k)=>rank[i]=k);
+const grid=(y0,p)=>[...Array(N)].map((_,i)=>[80+17+(i%25)*35.2,y0+(i/25|0)*p]);
+const G=grid(925,24.5);
+// 아레나 좌석: 무대를 감싸는 반원
+const A=[];{const rows=11;let w=[];for(let r=0;r<rows;r++)w.push(210+r*22);const S=w.reduce((a,b)=>a+b);let used=0;w.forEach((rad,r)=>{const n=r==rows-1?N-used:Math.round(N*rad/S);used+=n;for(let k=0;k<n;k++){const th=Math.PI*(k+.5)/n;A.push([520-Math.cos(th)*rad,975+Math.sin(th)*rad])}})}
+function samp(draw){const q=document.createElement('canvas');q.width=1080;q.height=1920;const x=q.getContext('2d');draw(x);const d=x.getImageData(0,0,1080,1920).data;let lo=8,hi=60,P;for(let it=0;it<22;it++){const s=(lo+hi)/2;P=[];let r=0;for(let y=800;y<1440;y+=s*.866,r++)for(let X=60+(r%2)*s/2;X<990;X+=s)if(d[((y|0)*1080+(X|0))*4+3]>128)P.push([X,y]);P.length>=N?lo=s:hi=s;if(P.length==N)break}
+ if(P.length<N){const s=lo;P=[];let r=0;for(let y=800;y<1440;y+=s*.866,r++)for(let X=60+(r%2)*s/2;X<990;X+=s)if(d[((y|0)*1080+(X|0))*4+3]>128)P.push([X,y])}
+ while(P.length>N)P.splice((P.length*.618)|0,1);return P}
+let K,D;
+window.init=async()=>{await document.fonts.load('900 100px P','29단');
+K=samp(x=>{x.lineWidth=165;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(240,1130);x.lineTo(430,1320);x.lineTo(790,940);x.stroke()});
+D=samp(x=>{x.font='900 620px P';x.textAlign='center';x.fillText('29',520,1385)});return [G,A,K,D].map(a=>a.length)};
+const sh=(id,t,a,b,o={})=>{const e=$(id),i=E((t-a)/.35),u=cl((b-t)/.15);const v=t<a||t>=b?0:(o.now?1:i)*u;e.style.opacity=v;e.style.transform=`translateY(${o.now?0:(1-i)*50}px) scale(${o.pop?1.25-.25*i:1})`};
+const caps=CAPS;
+window.draw=t=>{
+ sh('h1',t,-1,3,{now:1});sh('h2',t,1.25,3,{pop:1});
+ sh('t0',t,3,4.55);sh('tl',t,4.5,27.3);
+ const bar=t<11?0:t<18?.5*E((t-11)/.6):.5+0*t;$('bar').style.width=880*(t<11?.06:t<24?.06+.44*E((t-11)/.7):.5+.5*E((t-24)/.7))+'px';
+ $('d1').style.color=t<11?'#fff':'#8b90a5';$('d2').style.color=t>=11&&t<24?'#ffe14d':'#8b90a5';$('d3').style.color=t>=24?'#ffe14d':'#8b90a5';
+ sh('b1',t,4.6,11);sh('b2',t,11,14);sh('num',t,4.8,14);sh('n1',t,4.8,14);
+ let on=500;
+ if(t<3)on=t<.45?500:t<1.6?500-300*E((t-.45)/.5):200+300*E((t-1.75)/.6);
+ else if(t>=CUT&&t<UP)on=500-300*E((t-CUT)/1.1);else if(t>=UP&&t<14)on=200+300*E((t-UP)/1);
+ $('n').textContent=Math.round(on);$('num').style.color=t<CUT?'#fff':t<UP?'#ff6a5c':'#ffe14d';
+ $('n1').innerHTML=t<CUT?'당첨자 (예비 20명 별도)':t<UP?'300명 당첨 취소 · 예비 20→10명':'당첨자 전원 복구 · 예비 20명도 복구';
+ sh('c1',t,14,18.1);sh('c2',t,16.2,18.1,{pop:1});
+ sh('r1',t,18.2,24);sh('r2',t,20.0,24);sh('r3',t,21.2,24);
+ sh('e1',t,24,27.3);sh('e2',t,27.3,99);sh('e3',t,27.8,99);sh('src',t,28.9,99);
+ const cp=caps.find(x=>t>=x[0]&&t<x[1]);$('cap').style.opacity=cp?1:0;if(cp)$('cap').firstChild.textContent=cp[2];
+ g.clearRect(0,0,1080,1920);
+ const seq=[[-9,G],[14,A],[18.1,K],[24,D]];let k=seq.length-1;while(t<seq[k][0])k--;
+ const st=cl((t-15.9)/.4);if(t>=14&&t<18.1){g.globalAlpha=E((t-14.3)/.5);g.fillStyle=st>0?'#ffe14d':'#fff';g.fillRect(390,925,260,70);g.fillStyle='#11131c';g.font='900 40px P';g.textAlign='center';g.fillText('리센느',520,975);g.globalAlpha=1}
+ for(let i=0;i<N;i++){const b=seq[k][1][i],a=k?seq[k-1][1][i]:b,q=(t-seq[k][0]-ph[i]*.3)/.6,e=k?(q<=0?0:q>=1?1:q*q*(3-2*q)):1;
+  let x=a[0]+(b[0]-a[0])*e,y=a[1]+(b[1]-a[1])*e;const lit=cl(on-rank[i]);
+  y+=Math.sin(t*6.28*.94+x*.012)*3*lit;const tw=.86+.14*Math.sin(t*5+ph[i]*40);
+  if(lit<1){g.fillStyle='#4a3038';g.beginPath();g.arc(x,y,7,0,7);g.fill()}
+  if(lit>0){g.globalAlpha=lit*.2;g.fillStyle='#ffe14d';g.beginPath();g.arc(x,y,14,0,7);g.fill();g.globalAlpha=lit*tw;g.beginPath();g.arc(x,y,9,0,7);g.fill();g.globalAlpha=1}}
+};
+</script>
