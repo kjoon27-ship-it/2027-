@@ -33,6 +33,7 @@ def head(D,cur):
         c=(R if res else Y) if on else ((120,50,48) if res and done else (62,66,82) if done else (32,35,47))
         D.rounded_rectangle((x,476,x+87,530),12,fill=c);txt(D,(x+43,503),str(r),30,INK if on else (WH if done else (84,88,104)),'mm')
 def foot(D):
+    txt(D,(60,1585),'영상: SBS Entertainment 공식 유튜브 (소리 제거, 약 2초)',28,G)
     txt(D,(60,1505),'SBS 공식 유튜브 2개 채널의 같은 무대 영상 합산',28,G);txt(D,(60,1545),'2일차(12/25) 무대는 공개 당일 수치',28,G)
 def draw(i):
     t=i/FPS;k=min(len(seg)-1,int(np.searchsorted(S,t,'right')-1));u=t-S[k]
